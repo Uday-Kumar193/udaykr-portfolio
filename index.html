@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uday Kumar - Portfolio | Electronics & AI Engineer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="light-mode">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-code"></i>
+                <span>Uday Kumar</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" data-section="home" class="nav-link active">Home</a></li>
+                <li><a href="#about" data-section="about" class="nav-link">About</a></li>
+                <li><a href="#projects" data-section="projects" class="nav-link">Projects</a></li>
+                <li><a href="#skills" data-section="skills" class="nav-link">Skills</a></li>
+                <li><a href="#education" data-section="education" class="nav-link">Education</a></li>
+                <li><a href="#achievements" data-section="achievements" class="nav-link">Achievements</a></li>
+                <li><a href="#contact" data-section="contact" class="nav-link">Contact</a></li>
+            </ul>
+            <div class="nav-controls">
+                <button id="themeToggle" class="theme-btn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
+                <button id="adminToggle" class="admin-btn" title="Admin Panel"><i class="fas fa-cog"></i></button>
+                <button class="mobile-menu-btn" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="adminPanel" class="admin-panel">
+        <div class="admin-header">
+            <h2><i class="fas fa-cog"></i> Admin Panel</h2>
+            <button class="admin-close" id="adminClose"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="admin-tabs">
+        <button class="admin-tab-btn active" data-tab="profile" onclick="switchAdminTab('profile')"><i class="fas fa-user"></i> Profile</button>
+        <button class="admin-tab-btn" data-tab="about" onclick="switchAdminTab('about')"><i class="fas fa-user-circle"></i> About</button>   <!-- NEW -->
+        <button class="admin-tab-btn" data-tab="projects" onclick="switchAdminTab('projects')"><i class="fas fa-briefcase"></i> Projects</button>
+        <button class="admin-tab-btn" data-tab="skills" onclick="switchAdminTab('skills')"><i class="fas fa-star"></i> Skills</button>
+        <button class="admin-tab-btn" data-tab="education" onclick="switchAdminTab('education')"><i class="fas fa-graduation-cap"></i> Education</button>
+        <button class="admin-tab-btn" data-tab="achievements" onclick="switchAdminTab('achievements')"><i class="fas fa-trophy"></i> Achievements</button>
+        <button class="admin-tab-btn" data-tab="messages" onclick="switchAdminTab('messages')"><i class="fas fa-envelope"></i> Messages</button>
+        <button class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fas fa-sliders-h"></i> Settings</button>
+        </div>
+        
+        <div class="admin-content" id="adminContent"></div>
+    </div>
+    <div id="adminOverlay" class="admin-overlay" onclick="closeAdminPanel()"></div>
+
+    <div class="main-container">
+        <div id="root"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About Me</h4>
+                <p>Electronics and Communication Engineering student passionate about AI, Machine Learning, and Embedded Systems.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home" data-section="home">Home</a></li>
+                    <li><a href="#projects" data-section="projects">Projects</a></li>
+                    <li><a href="#skills" data-section="skills">Skills</a></li>
+                    <li><a href="#contact" data-section="contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Connect With Me</h4>
+                <p><i class="fas fa-envelope"></i> uday.kumar23@mitcalicut.edu</p>
+                <p><i class="fas fa-phone"></i> +91 8431248686</p>
+                <p><i class="fas fa-map-marker-alt"></i> Kothnkode, Kerala</p>
+            </div>
+            <div class="footer-section">
+                <h4>Follow Me</h4>
+                <div class="social-links">
+                    <a href="https://github.com/Uday-Kumar193" target="_blank"><i class="fab fa-github"></i></a>
+                    <a href="https://linkedin.com/in/uday-kumar-a89b01281" target="_blank"><i class="fab fa-linkedin"></i></a>
+                    <a href="mailto:uday.kumar23@mitcalicut.edu"><i class="fas fa-envelope"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Uday Kumar. All Rights Reserved. | Designed with <i class="fas fa-heart"></i> by Me</p>
+        </div>
+    </footer>
+
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/sections.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
