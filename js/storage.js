@@ -15,13 +15,15 @@ function getDefaultPortfolioData() {
         name: 'Uday Kumar',
         title: 'Electronics & Communication Engineer',
         designation: 'AI/ML & Embedded Systems Enthusiast',
-        email: 'uday.kumar23@mitcalicut.edu',
-        phone: '+91 8431248686',
-        location: 'Kothnkode, Kerala',
+        email: 'uday152465@gmail.com',
+        phone: '+91 8434152465',
+        location: 'Kozhicode, Kerala',
         github: 'https://github.com/Uday-Kumar193',
-        linkedin: 'https://linkedin.com/in/uday-kumar-a89b01281',
+        linkedin: 'https://www.linkedin.com/in/uday-kumar-2ba366291',
+        instagram: 'https://instagram.com/udaykr.12',
+        twitter: 'https://x.com/UdayKumar960175',
         profileImage: 'https://via.placeholder.com/280x350/1e40af/ffffff?text=Your+Photo',
-        objective: 'Electronics and Communication Engineering undergraduate at MIT Calicut with a strong foundation in Data Science, Machine Learning, and AI. Actively seeking an internship to leverage programming, statistical analysis, and model-building skills in solving real-world and data-centric challenges.',
+        objective: 'Electronics and Communication Engineering undergraduate at NIT Calicut with a strong foundation in Data Science, Machine Learning, and AI. Actively seeking an internship to leverage programming, statistical analysis, and model-building skills in solving real-world and data-centric challenges.',
         projects: [
             {
                 id: 'proj1',
@@ -92,6 +94,10 @@ function savePortfolioData(data) {
         // Refresh the current section on the frontend
         if (typeof currentSection !== 'undefined' && currentSection && typeof navigateToSection === 'function') {
             navigateToSection(currentSection);
+        }
+        // Update footer contact info (if function exists)
+        if (typeof updateFooter === 'function') {
+            updateFooter();
         }
         return true;
     } catch (error) {

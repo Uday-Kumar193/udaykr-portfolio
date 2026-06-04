@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Uday Kumar - Portfolio | Electronics & AI Engineer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/animations.css">
     <link rel="stylesheet" href="css/responsive.css">
@@ -36,30 +36,32 @@
 
     <div id="toastContainer" class="toast-container"></div>
 
+    <!-- Admin Panel Sidebar -->
     <div id="adminPanel" class="admin-panel">
         <div class="admin-header">
             <h2><i class="fas fa-cog"></i> Admin Panel</h2>
             <button class="admin-close" id="adminClose"><i class="fas fa-times"></i></button>
         </div>
         <div class="admin-tabs">
-        <button class="admin-tab-btn active" data-tab="profile" onclick="switchAdminTab('profile')"><i class="fas fa-user"></i> Profile</button>
-        <button class="admin-tab-btn" data-tab="about" onclick="switchAdminTab('about')"><i class="fas fa-user-circle"></i> About</button>   <!-- NEW -->
-        <button class="admin-tab-btn" data-tab="projects" onclick="switchAdminTab('projects')"><i class="fas fa-briefcase"></i> Projects</button>
-        <button class="admin-tab-btn" data-tab="skills" onclick="switchAdminTab('skills')"><i class="fas fa-star"></i> Skills</button>
-        <button class="admin-tab-btn" data-tab="education" onclick="switchAdminTab('education')"><i class="fas fa-graduation-cap"></i> Education</button>
-        <button class="admin-tab-btn" data-tab="achievements" onclick="switchAdminTab('achievements')"><i class="fas fa-trophy"></i> Achievements</button>
-        <button class="admin-tab-btn" data-tab="messages" onclick="switchAdminTab('messages')"><i class="fas fa-envelope"></i> Messages</button>
-        <button class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fas fa-sliders-h"></i> Settings</button>
+            <button class="admin-tab-btn active" data-tab="profile" onclick="switchAdminTab('profile')"><i class="fas fa-user"></i> Profile</button>
+            <button class="admin-tab-btn" data-tab="about" onclick="switchAdminTab('about')"><i class="fas fa-user-circle"></i> About</button>
+            <button class="admin-tab-btn" data-tab="projects" onclick="switchAdminTab('projects')"><i class="fas fa-briefcase"></i> Projects</button>
+            <button class="admin-tab-btn" data-tab="skills" onclick="switchAdminTab('skills')"><i class="fas fa-star"></i> Skills</button>
+            <button class="admin-tab-btn" data-tab="education" onclick="switchAdminTab('education')"><i class="fas fa-graduation-cap"></i> Education</button>
+            <button class="admin-tab-btn" data-tab="achievements" onclick="switchAdminTab('achievements')"><i class="fas fa-trophy"></i> Achievements</button>
+            <button class="admin-tab-btn" data-tab="messages" onclick="switchAdminTab('messages')"><i class="fas fa-envelope"></i> Messages</button>
+            <button class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fas fa-sliders-h"></i> Settings</button>
         </div>
-        
         <div class="admin-content" id="adminContent"></div>
     </div>
     <div id="adminOverlay" class="admin-overlay" onclick="closeAdminPanel()"></div>
 
+    <!-- Main Content -->
     <div class="main-container">
         <div id="root"></div>
     </div>
 
+    <!-- Dynamic Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-section">
@@ -75,18 +77,17 @@
                     <li><a href="#contact" data-section="contact">Contact</a></li>
                 </ul>
             </div>
-            <div class="footer-section">
-                <h4>Connect With Me</h4>
-                <p><i class="fas fa-envelope"></i> uday.kumar23@mitcalicut.edu</p>
-                <p><i class="fas fa-phone"></i> +91 8431248686</p>
-                <p><i class="fas fa-map-marker-alt"></i> Kothnkode, Kerala</p>
+            <!-- Dynamic contact info section -->
+            <div class="footer-section" id="footerContactInfo">
+                <!-- Will be filled by JavaScript -->
             </div>
             <div class="footer-section">
                 <h4>Follow Me</h4>
                 <div class="social-links">
                     <a href="https://github.com/Uday-Kumar193" target="_blank"><i class="fab fa-github"></i></a>
                     <a href="https://linkedin.com/in/uday-kumar-a89b01281" target="_blank"><i class="fab fa-linkedin"></i></a>
-                    <a href="mailto:uday.kumar23@mitcalicut.edu"><i class="fas fa-envelope"></i></a>
+                    <a href="#" id="footerEmailLink" target="_blank"><i class="fas fa-envelope"></i></a>
+                    <a href="#" id="footerTwitterLink" target="_blank"><i class="fab fa-x-twitter"></i></a>
                     <a href="#"><i class="fab fa-instagram"></i></a>
                 </div>
             </div>
@@ -96,6 +97,7 @@
         </div>
     </footer>
 
+    <!-- Scripts -->
     <script src="js/storage.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/ui.js"></script>

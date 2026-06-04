@@ -93,6 +93,8 @@ function renderAdminProfile() {
             <div class="admin-form-group"><label>Location</label><input type="text" id="profileLocation" value="${data.location}"></div>
             <div class="admin-form-group"><label>GitHub</label><input type="url" id="profileGithub" value="${data.github}"></div>
             <div class="admin-form-group"><label>LinkedIn</label><input type="url" id="profileLinkedin" value="${data.linkedin}"></div>
+            <div class="admin-form-group"><label>Instagram URL</label><input type="url" id="profileInstagram" value="${data.instagram || ''}"></div>
+            <div class="admin-form-group"><label>Twitter/X URL</label><input type="url" id="profileTwitter" value="${data.twitter || ''}"></div>
             <div class="admin-form-group"><label>Objective</label><textarea id="profileObjective">${data.objective}</textarea></div>
             <div class="admin-actions">
                 <button type="button" class="admin-btn-small admin-btn-primary" onclick="saveAdminProfile()"><i class="fas fa-save"></i> Save</button>
@@ -155,6 +157,8 @@ function saveAdminProfile() {
     data.location = document.getElementById('profileLocation').value;
     data.github = document.getElementById('profileGithub').value;
     data.linkedin = document.getElementById('profileLinkedin').value;
+    data.instagram = document.getElementById('profileInstagram').value;
+    data.twitter = document.getElementById('profileTwitter').value;
     data.objective = document.getElementById('profileObjective').value;
     savePortfolioData(data);
     showToast('✅ Profile saved', 'success');

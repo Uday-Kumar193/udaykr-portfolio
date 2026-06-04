@@ -6,6 +6,7 @@ function initApp() {
     initNavigation();
     initAdminPanel();
     setupKeyboardShortcuts();
+    updateFooter();  // <-- new: load dynamic footer content
     showToast('Welcome! Use ⚙️ for admin', 'info', 3000);
 }
 
@@ -22,6 +23,24 @@ function setupKeyboardShortcuts() {
         if (e.ctrlKey && e.altKey && e.key === 'a') { e.preventDefault(); openAdminPanel(); }
         if (e.key === 'Escape') closeAdminPanel();
     });
+}
+
+// New function: updates footer contact info from localStorage
+function updateFooter() {
+    const data = loadPortfolioData();
+    const contactDiv = document.getElementById('footerContactInfo');
+    if (contactDiv) {
+        contactDiv.innerHTML = `
+            <h4>Connect With Me</h4>
+            <p><i class="fas fa-envelope"></i> ${data.email}</p>
+            <p><i class="fas fa-phone"></i> ${data.phone}</p>
+            <p><i class="fas fa-map-marker-alt"></i> ${data.location}</p>
+        `;
+    }
+    const emailLink = document.getElementById('footerEmailLink');
+    if (emailLink) {
+        emailLink.href = `mailto:${data.email}`;
+    }
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

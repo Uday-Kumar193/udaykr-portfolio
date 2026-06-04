@@ -215,6 +215,7 @@ function renderAchievementsSection() {
 }
 
 // ========== CONTACT SECTION ==========
+// ========== CONTACT SECTION ==========
 function renderContactSection() {
     const data = portfolioData;
     return `
@@ -226,7 +227,15 @@ function renderContactSection() {
                     <div><h4><i class="fas fa-envelope"></i> Email</h4><a href="mailto:${data.email}">${data.email}</a></div>
                     <div class="mt"><h4><i class="fas fa-phone"></i> Phone</h4><a href="tel:${data.phone}">${data.phone}</a></div>
                     <div class="mt"><h4><i class="fas fa-map-marker-alt"></i> Location</h4><p>${data.location}</p></div>
-                    <div class="mt"><h4>Connect</h4><div class="social-links"><a href="${data.github}" target="_blank"><i class="fab fa-github"></i></a><a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i></a><a href="mailto:${data.email}"><i class="fas fa-envelope"></i></a></div></div>
+                    <div class="mt"><h4>Connect</h4>
+                        <div class="social-links">
+                            <a href="${data.github}" target="_blank"><i class="fab fa-github"></i></a>
+                            <a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i></a>
+                            <a href="mailto:${data.email}"><i class="fas fa-envelope"></i></a>
+                            <a href="${data.instagram || '#'}" target="_blank"><i class="fab fa-instagram"></i></a>
+                            <a href="${data.twitter || '#'}" target="_blank"><i class="fab fa-x-twitter"></i></a>
+                        </div>
+                    </div>
                 </div>
                 <div class="card">
                     <h2 class="card-title">Send Me A Message</h2>
