@@ -70,7 +70,8 @@ function getDefaultPortfolioData() {
             { language: 'English', proficiency: 'Professional Proficiency' },
             { language: 'Hindi', proficiency: 'Professional Proficiency' }
         ],
-        interests: ['Cricket', 'Badminton', 'Chess', 'Listening to Music', 'Reading Books', 'AI & Machine Learning']
+        interests: ['Cricket', 'Badminton', 'Chess', 'Listening to Music', 'Reading Books', 'AI & Machine Learning'],
+        internships: []   // <-- ADDED: stores internship entries
     };
 }
 

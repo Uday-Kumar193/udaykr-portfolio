@@ -67,6 +67,35 @@ function renderHomeSection() {
     `;
 }
 
+// ========== INTERNSHIP SECTION ==========
+function renderInternshipSection() {
+    const data = portfolioData;
+    const internships = data.internships || [];
+    if (internships.length === 0) {
+        return `
+            <div class="animate-slideUp">
+                <div class="hero"><h1><i class="fas fa-briefcase"></i> Internship</h1><p>My professional experience</p></div>
+                <div class="card text-center"><p>No internship entries yet. Add one from the admin panel.</p></div>
+            </div>
+        `;
+    }
+    return `
+        <div class="animate-slideUp">
+            <div class="hero"><h1><i class="fas fa-briefcase"></i> Internship Experience</h1><p>Where I've applied my skills</p></div>
+            <div class="grid-2 stagger">
+                ${internships.map(intern => `
+                    <div class="card">
+                        <h3 style="color:var(--primary);">${intern.title}</h3>
+                        <p><strong>${intern.company}</strong> | ${intern.duration}</p>
+                        <p class="text-muted">${intern.description}</p>
+                        ${intern.responsibilities && intern.responsibilities.length ? `<ul>${intern.responsibilities.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+}
+
 // ========== ABOUT SECTION (with Languages) ==========
 function renderAboutSection() {
     const data = portfolioData;
@@ -75,12 +104,12 @@ function renderAboutSection() {
             <div class="hero"><h1><i class="fas fa-user"></i> About Me</h1><p>Get to know me better</p></div>
             <div class="card mb-2">
                 <h2 class="card-title">My Story</h2>
-                <p>${data.aboutStory || 'I am ' + data.name + ', a passionate Electronics and Communication Engineering student at MIT Calicut. My journey in technology has been driven by a deep interest in Artificial Intelligence, Machine Learning, and Embedded Systems.'}</p>
+                <p>${data.aboutStory || 'I am ' + data.name + ', a passionate Electronics and Communication Engineering student at NIT Calicut. My journey in technology has been driven by a deep interest in Artificial Intelligence, Machine Learning, and Embedded Systems.'}</p>
                 <p>${data.aboutParagraph2 || 'Throughout my academic career, I have worked on multiple projects spanning machine learning applications, embedded systems design, and full-stack development. I believe in learning through hands-on experience and continuously pushing the boundaries of what I can achieve.'}</p>
                 <p>${data.aboutParagraph3 || 'I am actively seeking internship opportunities where I can apply my technical skills and contribute to real-world challenges. Let\'s collaborate and build something amazing together!'}</p>
             </div>
 
-            <!-- Languages Section (new) -->
+            <!-- Languages Section -->
             <div class="card mb-2">
                 <h2 class="card-title"><i class="fas fa-language"></i> Languages</h2>
                 <div class="grid-2">
@@ -196,7 +225,7 @@ function renderEducationSection() {
     `;
 }
 
-// ========== ACHIEVEMENTS SECTION (Languages removed) ==========
+// ========== ACHIEVEMENTS SECTION ==========
 function renderAchievementsSection() {
     const data = portfolioData;
     return `
@@ -209,12 +238,10 @@ function renderAchievementsSection() {
                     <p class="text-muted">${ach.description}</p>
                 </div>
             `).join('')}</div>
-            <!-- Languages section removed from here -->
         </div>
     `;
 }
 
-// ========== CONTACT SECTION ==========
 // ========== CONTACT SECTION ==========
 function renderContactSection() {
     const data = portfolioData;

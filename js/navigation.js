@@ -38,6 +38,7 @@ function navigateToSection(section) {
             case 'skills': root.innerHTML = renderSkillsSection(); break;
             case 'education': root.innerHTML = renderEducationSection(); break;
             case 'achievements': root.innerHTML = renderAchievementsSection(); break;
+            case 'internship': root.innerHTML = renderInternshipSection(); break;
             case 'contact': root.innerHTML = renderContactSection(); break;
         }
         root.style.opacity = '1';

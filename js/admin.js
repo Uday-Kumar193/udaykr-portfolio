@@ -1,5 +1,5 @@
 /* ============================================
-   ADMIN PANEL - Complete with About tab and Languages
+   ADMIN PANEL - Complete with Internship Management
    ============================================ */
 let currentAdminTab = 'profile';
 
@@ -67,6 +67,7 @@ function loadAdminContent(tab) {
         case 'skills': container.innerHTML = renderAdminSkills(); break;
         case 'education': container.innerHTML = renderAdminEducation(); break;
         case 'achievements': container.innerHTML = renderAdminAchievements(); break;
+        case 'internship': container.innerHTML = renderAdminInternship(); break;
         case 'messages': container.innerHTML = renderAdminMessages(); break;
         case 'settings': container.innerHTML = renderAdminSettings(); break;
     }
@@ -168,7 +169,6 @@ function saveAdminProfile() {
 function renderAdminAbout() {
     const data = loadPortfolioData();
     const languages = data.languages || [];
-    // Generate HTML for existing languages
     let languagesHtml = '';
     languages.forEach((lang, idx) => {
         languagesHtml += `
@@ -203,7 +203,6 @@ function renderAdminAbout() {
     `;
 }
 
-// Global helper to add a new language field (used in admin about)
 window.addLanguageField = function() {
     const container = document.getElementById('languagesContainer');
     if (!container) return;
@@ -222,8 +221,6 @@ window.addLanguageField = function() {
 };
 
 window.removeLanguageItem = function(index) {
-    // This is used when deleting existing languages from the static list; we'll handle via save anyway.
-    // We'll remove the DOM element and then save will rebuild from inputs.
     const items = document.querySelectorAll('.language-item');
     if (items[index]) items[index].remove();
 };
@@ -234,7 +231,6 @@ function saveAdminAbout() {
     data.aboutParagraph2 = document.getElementById('aboutParagraph2').value;
     data.aboutParagraph3 = document.getElementById('aboutParagraph3').value;
     
-    // Collect languages from the dynamic fields
     const langItems = document.querySelectorAll('.language-item');
     const languages = [];
     langItems.forEach(item => {
@@ -250,7 +246,7 @@ function saveAdminAbout() {
     data.interests = interestsText.split('\n').filter(line => line.trim().length > 0);
     savePortfolioData(data);
     showToast('✅ About page updated', 'success');
-    loadAdminContent('about'); // Refresh to show updated language list
+    loadAdminContent('about');
 }
 
 // ========== PROJECTS ==========
@@ -545,6 +541,98 @@ function deleteAchievement(index) {
         savePortfolioData(data);
         showToast('Deleted', 'success');
         loadAdminContent('achievements');
+    });
+}
+
+// ========== INTERNSHIP MANAGEMENT ==========
+function renderAdminInternship() {
+    const data = loadPortfolioData();
+    const internships = data.internships || [];
+    return `
+        <h3><i class="fas fa-briefcase"></i> Internship Management</h3>
+        <button class="btn btn-primary btn-block" onclick="showAddInternshipForm()"><i class="fas fa-plus"></i> Add Internship</button>
+        ${internships.length ? `
+            <div class="admin-table-container">
+                <table class="admin-table">
+                    <thead><tr><th>Title</th><th>Company</th><th>Duration</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        ${internships.map((intern, idx) => `
+                            <tr>
+                                <td>${intern.title}</td>
+                                <td>${intern.company}</td>
+                                <td>${intern.duration}</td>
+                                <td>
+                                    <button class="admin-btn-small admin-btn-secondary" onclick="showEditInternshipForm(${idx})"><i class="fas fa-edit"></i></button>
+                                    <button class="admin-btn-small admin-btn-danger" onclick="deleteInternship(${idx})"><i class="fas fa-trash"></i></button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        ` : '<p>No internships added yet.</p>'}
+    `;
+}
+
+function showAddInternshipForm() {
+    showModal('Add Internship', `
+        <div class="admin-form-group"><label>Title</label><input id="internTitle" placeholder="e.g., AI/ML Intern"></div>
+        <div class="admin-form-group"><label>Company</label><input id="internCompany" placeholder="Company name"></div>
+        <div class="admin-form-group"><label>Duration</label><input id="internDuration" placeholder="e.g., Summer 2025"></div>
+        <div class="admin-form-group"><label>Description</label><textarea id="internDesc" rows="3" placeholder="Describe your role and achievements"></textarea></div>
+        <div class="admin-form-group"><label>Responsibilities (one per line)</label><textarea id="internResp" rows="3" placeholder="e.g., Developed ML models\nAnalyzed data"></textarea></div>
+    `, [
+        {id:'cancel', label:'Cancel', class:'btn btn-secondary'},
+        {id:'save', label:'Add', class:'btn btn-primary', callback: () => {
+            const data = loadPortfolioData();
+            if (!data.internships) data.internships = [];
+            data.internships.push({
+                id: generateId(),
+                title: document.getElementById('internTitle').value,
+                company: document.getElementById('internCompany').value,
+                duration: document.getElementById('internDuration').value,
+                description: document.getElementById('internDesc').value,
+                responsibilities: document.getElementById('internResp').value.split('\n').filter(l=>l.trim())
+            });
+            savePortfolioData(data);
+            showToast('Internship added', 'success');
+            loadAdminContent('internship');
+        }}
+    ]);
+}
+
+function showEditInternshipForm(index) {
+    const data = loadPortfolioData();
+    const intern = data.internships[index];
+    if (!intern) return;
+    showModal('Edit Internship', `
+        <div class="admin-form-group"><label>Title</label><input id="internTitle" value="${intern.title.replace(/"/g, '&quot;')}"></div>
+        <div class="admin-form-group"><label>Company</label><input id="internCompany" value="${intern.company.replace(/"/g, '&quot;')}"></div>
+        <div class="admin-form-group"><label>Duration</label><input id="internDuration" value="${intern.duration.replace(/"/g, '&quot;')}"></div>
+        <div class="admin-form-group"><label>Description</label><textarea id="internDesc" rows="3">${intern.description}</textarea></div>
+        <div class="admin-form-group"><label>Responsibilities (one per line)</label><textarea id="internResp" rows="3">${intern.responsibilities.join('\n')}</textarea></div>
+    `, [
+        {id:'cancel', label:'Cancel', class:'btn btn-secondary'},
+        {id:'save', label:'Update', class:'btn btn-primary', callback: () => {
+            intern.title = document.getElementById('internTitle').value;
+            intern.company = document.getElementById('internCompany').value;
+            intern.duration = document.getElementById('internDuration').value;
+            intern.description = document.getElementById('internDesc').value;
+            intern.responsibilities = document.getElementById('internResp').value.split('\n').filter(l=>l.trim());
+            savePortfolioData(data);
+            showToast('Internship updated', 'success');
+            loadAdminContent('internship');
+        }}
+    ]);
+}
+
+function deleteInternship(index) {
+    confirmDialog('Delete this internship entry?', () => {
+        const data = loadPortfolioData();
+        data.internships.splice(index, 1);
+        savePortfolioData(data);
+        showToast('Deleted', 'success');
+        loadAdminContent('internship');
     });
 }
 
