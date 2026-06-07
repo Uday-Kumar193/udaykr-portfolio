@@ -6,7 +6,7 @@ function initApp() {
     initNavigation();
     initAdminPanel();
     setupKeyboardShortcuts();
-    updateFooter();  // <-- new: load dynamic footer content
+    updateFooter();  // <-- must be present
     showToast('Welcome! Use ⚙️ for admin', 'info', 3000);
 }
 
@@ -38,9 +38,11 @@ function updateFooter() {
         `;
     }
     const emailLink = document.getElementById('footerEmailLink');
-    if (emailLink) {
-        emailLink.href = `mailto:${data.email}`;
-    }
+    if (emailLink) emailLink.href = `mailto:${data.email}`;
+    const twitterLink = document.getElementById('footerTwitterLink');
+    if (twitterLink) twitterLink.href = data.twitter || '#';
+    const instagramLink = document.getElementById('footerInstagramLink');
+    if (instagramLink) instagramLink.href = data.instagram || '#';
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
