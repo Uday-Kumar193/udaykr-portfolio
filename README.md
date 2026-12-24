@@ -1,78 +1,122 @@
-# Uday Kumar — Portfolio V3.3 Secure · Full Content Management System
+# Uday Kumar | AI Engineering & Machine Learning Portfolio
 
-Vanilla HTML/CSS/JavaScript, GitHub Pages, and Supabase. Built on V2 and preserves the nine projects, two internships, technical skills, education and achievements supplied in the original profile. V3 extends the owner dashboard, adds private drafts and supports an editable public website without source-code changes for ordinary content updates.
+**[Visit my live portfolio](https://uday-kumar193.github.io/udaykr-portfolio/)** · [GitHub](https://github.com/Uday-Kumar193) · [LinkedIn](https://www.linkedin.com/in/uday-kumar-2ba366291/)
 
-## 1. Run the portfolio
+I am an Electronics and Communication Engineering undergraduate at the National Institute of Technology Calicut, with interests in generative AI, machine learning, scientific ML, computer vision and intelligent engineering systems. This portfolio brings together my technical projects, research experience, skills and achievements.
 
-Extract the ZIP and open the `portfolio` folder (the one containing `index.html`) in VS Code. Start a local HTTP server:
+## Featured projects
+
+| Project | Focus |
+|---|---|
+| **ResearchIQ** | Multimodal RAG research assistant with hybrid retrieval, figure analysis and page-level citations. Indexed 883 embeddings across 9 research papers. |
+| **PromoGen AI** | AI-assisted discovery and ranking of promising promotional segments from microdrama screenplays. |
+| **Neural Network Compression** | ResNet-18 optimization using pruning, quantization and integer linear programming; reported 2.4× compression and 90.3% CIFAR-10 test accuracy. |
+| **Seismic P-Wave Detection** | CNN–BiLSTM and signal processing for P-wave detection. |
+| **Image Super-Resolution** | Comparison of SRCNN, ESPCN and EDSR for 4× image upscaling; reported EDSR PSNR of 27.31 dB. |
+| **Movie Recommendation System** | Content-based recommendations using cosine similarity and TMDb integration. |
+| **SMS Spam Classifier** | NLP-based spam detection using TF-IDF and Scikit-learn. |
+| **CanSat Ground Control Software** | Browser-based mission telemetry and ground-control dashboard. |
+| **Developer Portfolio** | Responsive, data-driven engineering showcase with a separate editable content management system. |
+
+Explore project descriptions, technologies, source links and supporting details on the [live website](https://uday-kumar193.github.io/udaykr-portfolio/#projects).
+
+## Experience
+
+- **AI/ML Research Intern — Protein Function Prediction**, National Institute of Technology Calicut · May–July 2026
+- **Summer Internship & Technical Training**, India Space Lab · April–June 2024
+
+## Technical interests
+
+Generative AI and RAG · Deep learning · Computer vision · Scientific machine learning · Model optimization · Signal processing · Edge AI · Backend and deployment
+
+---
+
+## About this website
+
+Portfolio V3.3 is a custom-built static frontend with a Supabase-backed content management system. It is hosted on GitHub Pages over HTTPS.
+
+### Key features
+
+- Responsive desktop and mobile design, light and dark themes.
+- Project filtering, detailed case studies, skills, experience, education and achievements.
+- Configurable content, navigation, section visibility, visual appearance and branding.
+- Separate, authenticated owner workspace with private drafts, preview and publishing.
+- Owner-authorized media uploads and password management.
+- Optional contact form with spam protection and a private message inbox.
+
+### Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML5, CSS3, vanilla JavaScript (ES modules) |
+| Backend | Supabase, PostgreSQL, Auth, Storage |
+| Hosting | GitHub Pages and GitHub Actions |
+| Optional contact service | Supabase Edge Functions, Cloudflare Turnstile, Resend |
+| Testing | Node.js test runner, Playwright/Chromium, local PostgreSQL-WASM checks |
+
+### Project structure
+
+```text
+udaykr-portfolio/
+├── index.html                 # Public portfolio
+├── admin/                     # Separate owner workspace and authentication
+├── css/                       # Shared styling
+├── js/                        # Public application and shared configuration
+├── assets/                    # Portfolio media and fonts
+├── supabase/                  # Database and optional contact function
+├── .github/workflows/         # Deployment automation
+├── tests/                     # Automated tests
+└── docs/                      # Testing and security notes
+```
+
+## Run locally
+
+Clone the repository and start a local HTTP server.
 
 ```powershell
+git clone https://github.com/Uday-Kumar193/udaykr-portfolio.git
+cd udaykr-portfolio
 python -m http.server 8000
 ```
 
-- Public portfolio: http://localhost:8000/
-- Separate owner panel: http://localhost:8000/admin/
+Open [http://localhost:8000/](http://localhost:8000/). The public site runs without a backend using bundled portfolio content.
 
-The public portfolio can run without a Supabase connection. All owner account and database setup instructions live inside the **First-time admin setup** panel at `admin/`. The owner panel requires a configured backend and valid login before it shows editing tools. Content and password changes are made there after sign-in.
+The owner workspace is located in the `admin/` directory. Initial Supabase account and database setup instructions are included in its **First-time admin setup** section. Editing, publishing and password changes require an authorized account and a configured Supabase backend. No password belongs in the repository.
 
-## 2. GitHub Pages deployment
+## Deployment and maintenance
 
-1. Create a GitHub repo (public repositories generally support free Pages). Review your public profile details.
-2. Put the **contents** of the extracted `portfolio` directory at the repo root (not inside a second portfolio folder), including `.github`. Review `js/config.js` and ensure it only contains PUBLIC values.
-3. In Settings → Pages choose GitHub Actions as the source.
-4. Push to `main` (or trigger the included workflow). For a new empty repository, run from the portfolio directory:
-   ```powershell
-   git init
-   git add .
-   git commit -m "Deploy portfolio V3.3 Secure"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-   git push -u origin main
-   ```
-   If reusing a repository, back up your old source and use its existing remote; do not overwrite repository history. In repository Settings → Pages choose GitHub Actions, then Actions → Deploy portfolio → Run workflow (or rerun a failed job). It deploys only `index.html`, `admin/`, shared CSS, JS, and assets.
-5. Open the exact deployed URL from Settings → Pages. Append `admin/` to the portfolio URL to access the separate owner dashboard.
-6. After setup, normal content updates need no Git push. Application code and backend configuration changes still do.
+The public site is already deployed at:
 
-Runtime SEO fields update the browser's document title, description, Open Graph fields and favicon. Some social link previews/search crawlers do not execute JavaScript on a static Pages site; if their preview must update reliably, edit the static meta defaults or run a build/pre-render and redeploy. This is a limitation of client-rendered static hosting, not a promise that dynamic metadata is indexed by every crawler.
+**https://uday-kumar193.github.io/udaykr-portfolio/**
 
-## 3. Contact form and optional email notifications
+GitHub Actions publishes the static website, shared assets and separate admin application from the `main` branch. For source-code changes:
 
-Direct email contact works without the backend. To activate real submissions:
-1. Create a Cloudflare Turnstile widget for the real GitHub Pages hostname (and localhost for testing). Store its site key publicly; keep the secret private.
-2. Deploy the `contact` Edge Function using the Supabase CLI (see official CLI docs) after linking the correct project:
-   ```sh
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase functions deploy contact --no-verify-jwt
-   ```
-3. Add Edge Function secrets: `ALLOWED_ORIGINS` (exact origins without path or trailing slash, comma separated), `TURNSTILE_SECRET_KEY`, and optionally `RESEND_API_KEY`, `CONTACT_FROM` (verified sender), `CONTACT_TO` (recipient).
-4. Set `contactEnabled: true` and the public `turnstileSiteKey` in `js/config.js`. Push those configuration changes. Keep Website text → Enable contact form checked in the admin.
-5. Test a signed-out visitor submission and verify it appears in Inbox. Verify optional Resend notifications separately. The server saves the message before emailing; email failure does not lose it. The contact form is disabled in draft preview.
+```powershell
+git add .
+git commit -m "Update portfolio"
+git push origin main
+```
 
-## 4. Testing
+Once the Supabase backend is connected, routine profile and project updates can be saved and published from the owner workspace without another Git push. Backend connection configuration and application-code changes still require deployment.
 
-Run with Node.js 24+:
+## Testing and security
+
 ```sh
 npm run check
 ```
 
-Optional local SQL checks: `npm install --no-save @electric-sql/pglite@0.6.4` then `node tests/sql-check.mjs` (test-only dependency).
+The V3.3 package passed 15 automated code tests, Chromium UI tests (including password changes with a simulated Auth service and nested GitHub Pages paths), and local database permission tests. Production GitHub Pages deployment is confirmed; live Supabase authentication, storage, publishing and optional contact-service behavior require configuration and live verification. See [test report](docs/TEST-REPORT.md) and [security checks](docs/SECURITY-TESTS.md).
 
-See `docs/TEST-REPORT.md` for actual checks and `docs/SECURITY-TESTS.md` for required live acceptance tests. This package contains no live credentials, has not been deployed, and cannot verify your Supabase database, storage, CAPTCHA or Resend service until connected. Optional browser tests are in `tests/browser-check.py`; run them locally with Python Playwright and Chromium if available.
+GitHub Pages source files are publicly accessible. Supabase Auth and PostgreSQL Row Level Security protect private drafts, messages and privileged writes. Only public client configuration belongs in the frontend; database passwords, login passwords, secret/service-role keys and third-party secrets must stay private. Portfolio media uploaded to public Storage is intended for public viewing.
 
-## 5. Operational limits
+The current bundled PDF is a profile summary, not the official resume. Project metrics are reported from the supplied portfolio content.
 
-- Content changes are data-driven. New application functionality, secret configuration, database policies, static metadata for non-JS crawlers and backend deployment still require technical setup.
-- Media uploads are JPEG/PNG/WebP or PDF, up to 5 MB each. To permanently delete public Storage objects, check they are no longer referenced and remove them through Supabase Storage. Removing a media-library entry only removes the editor reference.
-- V3 JSON documents have a 650 KB client validation limit (database constraint 700 KB), 150 records per collection and practical per-field limits.
-- Owner session is intentionally in-memory. Save drafts before refreshing or leaving the workspace idle. Underlying public HTML/JS remains viewable by anyone; this is access control, not encrypted client assets. Use HTTPS for production. The administrator UI expects the standard hosted https://PROJECT_REF.supabase.co URL, not a custom backend domain.
-- Public content is fetched at visit/reload; existing open tabs are not pushed updates in real time.
-- Project links and provided metrics were preserved from your README, not independently verified.
-- Free-tier plans/quotas may change; no paid service has been purchased or provisioned.
+---
 
-## Official documentation
-- RLS: https://supabase.com/docs/guides/database/postgres/row-level-security
-- Storage: https://supabase.com/docs/guides/storage/security/access-control
-- Edge Functions: https://supabase.com/docs/guides/functions
-- GitHub Pages: https://docs.github.com/en/pages/getting-started-with-github-pages
-- Turnstile: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+## Connect with me
+
+- **Portfolio:** [uday-kumar193.github.io/udaykr-portfolio](https://uday-kumar193.github.io/udaykr-portfolio/)
+- **GitHub:** [@Uday-Kumar193](https://github.com/Uday-Kumar193)
+- **LinkedIn:** [Uday Kumar](https://www.linkedin.com/in/uday-kumar-2ba366291/)
+
+Thank you for visiting!
