@@ -1,48 +1,19 @@
-/* ============================================
-   APP INITIALIZATION
-   ============================================ */
-function initApp() {
-    loadThemeFromStorage();
-    initNavigation();
-    initAdminPanel();
-    setupKeyboardShortcuts();
-    updateFooter();  // <-- must be present
-    showToast('Welcome! Use ⚙️ for admin', 'info', 3000);
+import {DEFAULT_DATA} from "./data.js";
+import {upgradeData,validateData} from "./model.js";
+import {renderPortfolio} from "./sections.js";
+import {loadPortfolio} from "./storage.js";
+import {initNavigation,initTheme} from "./navigation.js";
+import {initContact} from "./ui.js";
+const preview=new URLSearchParams(location.search).get("preview")==="1"&&window.parent!==window;
+function render(raw){const d=renderPortfolio(raw);initTheme(d.site,preview);initNavigation();return d}
+let current=render(DEFAULT_DATA);
+if(preview){
+ const notice=document.createElement("div");notice.className="preview-notice";notice.textContent="Draft preview — changes are not published.";document.body.prepend(notice);
+ window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=="portfolio-v3-preview")return;try{current=render(validateData(e.data.data));initContact(current.site,true)}catch{notice.textContent="Draft preview — complete required fields before previewing."}});
+ window.parent.postMessage({type:"portfolio-v3-ready"},location.origin);
+ initContact(current.site,true)
+}else{
+ const payload=await loadPortfolio();
+ if(payload.source==="cloud"){try{current=render(validateData(payload.data))}catch{current=render(DEFAULT_DATA)}}
+ initContact(current.site,false)
 }
-
-function loadThemeFromStorage() {
-    const theme = loadTheme();
-    if (theme === 'dark') document.body.classList.add('dark-mode');
-    else document.body.classList.remove('dark-mode');
-    const btn = document.getElementById('themeToggle');
-    if (btn) btn.innerHTML = `<i class="fas fa-${theme === 'dark' ? 'sun' : 'moon'}"></i>`;
-}
-
-function setupKeyboardShortcuts() {
-    document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.altKey && e.key === 'a') { e.preventDefault(); openAdminPanel(); }
-        if (e.key === 'Escape') closeAdminPanel();
-    });
-}
-
-// New function: updates footer contact info from localStorage
-function updateFooter() {
-    const data = loadPortfolioData();
-    const contactDiv = document.getElementById('footerContactInfo');
-    if (contactDiv) {
-        contactDiv.innerHTML = `
-            <h4>Connect With Me</h4>
-            <p><i class="fas fa-envelope"></i> ${data.email}</p>
-            <p><i class="fas fa-phone"></i> ${data.phone}</p>
-            <p><i class="fas fa-map-marker-alt"></i> ${data.location}</p>
-        `;
-    }
-    const emailLink = document.getElementById('footerEmailLink');
-    if (emailLink) emailLink.href = `mailto:${data.email}`;
-    const twitterLink = document.getElementById('footerTwitterLink');
-    if (twitterLink) twitterLink.href = data.twitter || '#';
-    const instagramLink = document.getElementById('footerInstagramLink');
-    if (instagramLink) instagramLink.href = data.instagram || '#';
-}
-
-document.addEventListener('DOMContentLoaded', initApp);

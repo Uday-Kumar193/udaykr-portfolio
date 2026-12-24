@@ -1,0 +1,70 @@
+// Optional local Postgres-WASM acceptance check. Supabase auth/storage tables are stubs.
+// npm install --no-save @electric-sql/pglite@0.6.4
+// node tests/sql-check.mjs
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {upgradeData,publicProjection} from "../js/model.js";
+const {PGlite}=await import(process.env.PGLITE_MODULE||"@electric-sql/pglite");
+const db=new PGlite();
+const OWNER="11111111-1111-4111-8111-111111111111",OTHER="22222222-2222-4222-8222-222222222222";
+const roles=async(role,uid="")=>{await db.exec("reset role");await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uid]);await db.exec("set role "+role)};
+try {
+ await db.exec(`
+ create role anon;
+ create role authenticated;
+ create role service_role bypassrls;
+ create schema auth;
+ create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+ grant usage on schema auth to anon,authenticated,service_role;
+ grant execute on function auth.uid() to anon,authenticated,service_role;
+ create schema storage;
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+ alter table storage.objects enable row level security;
+ grant usage on schema storage to anon,authenticated,service_role;
+ grant select,insert,delete on storage.objects to authenticated;
+ `);
+ await db.exec(await readFile(new URL("../supabase/setup.sql",import.meta.url),"utf8"));
+ await db.exec(await readFile(new URL("../supabase/upgrade-v3.sql",import.meta.url),"utf8"));
+ await db.exec(await readFile(new URL("../supabase/upgrade-v3.sql",import.meta.url),"utf8"));
+ await db.query("insert into auth.users(id) values($1),($2)",[OWNER,OTHER]);
+ await db.query("insert into public.portfolio_admins(user_id) values($1)",[OWNER]);
+ const d=upgradeData();d.projects[0].visible=false;d.projects[0].name="Unpublished secret title";
+ const pub=publicProjection(d);
+ await roles("anon");
+ await assert.rejects(db.query("select * from public.portfolio_drafts"),/permission denied/i);
+ await assert.rejects(db.query("select public.publish_portfolio_v3($1::jsonb,$2::jsonb)",[JSON.stringify(d),JSON.stringify(pub)]),/permission denied/i);
+ await assert.rejects(db.query("select * from public.portfolio_messages"),/permission denied/i);
+ await roles("authenticated",OTHER);
+ assert.equal((await db.query("select * from public.portfolio_admins")).rows.length,0);
+ assert.equal((await db.query("select * from public.portfolio_drafts")).rows.length,0);
+ await assert.rejects(db.query("select public.publish_portfolio_v3($1::jsonb,$2::jsonb)",[JSON.stringify(d),JSON.stringify(pub)]),/owner required/i);
+ await assert.rejects(db.query("insert into public.portfolio_drafts(id,data) values('main',$1::jsonb)",[JSON.stringify(d)]),/row-level security/i);
+ await assert.rejects(db.query("insert into public.portfolio_content(id,data) values('main',$1::jsonb)",[JSON.stringify(pub)]),/row-level security/i);
+ await assert.rejects(db.query("insert into storage.objects(bucket_id,name) values('portfolio-assets','non-owner.png')"),/row-level security/i);
+ await roles("authenticated",OWNER);
+ await db.query("insert into public.portfolio_drafts(id,data) values('main',$1::jsonb)",[JSON.stringify(d)]);
+ assert.equal((await db.query("select data from public.portfolio_content")).rows.length,0);
+ await db.query("select public.publish_portfolio_v3($1::jsonb,$2::jsonb)",[JSON.stringify(d),JSON.stringify(pub)]);
+ const privateRow=(await db.query("select data from public.portfolio_drafts")).rows[0].data;
+ assert.equal(privateRow.projects[0].name,"Unpublished secret title");
+ const attempted=structuredClone(d);attempted.profile.name="Must roll back";
+ await assert.rejects(db.query("select public.publish_portfolio_v3($1::jsonb,$2::jsonb)",[JSON.stringify(attempted),JSON.stringify({...pub,id:"bad",profile:[]})]),/check constraint/i);
+ assert.equal((await db.query("select data from public.portfolio_drafts")).rows[0].data.profile.name,d.profile.name);
+ await db.query("insert into storage.objects(bucket_id,name) values('portfolio-assets','owner.png')");
+ assert.equal((await db.query("select * from storage.objects")).rows.length,1);
+ await roles("anon");
+ const publicRow=(await db.query("select data from public.portfolio_content")).rows[0].data;
+ assert.equal(publicRow.projects.length,8);assert.equal(JSON.stringify(publicRow).includes("Unpublished secret title"),false);
+ await assert.rejects(db.query("select * from public.portfolio_drafts"),/permission denied/i);
+ await roles("authenticated",OTHER);assert.equal((await db.query("select * from public.portfolio_drafts")).rows.length,0);
+ assert.equal((await db.query("select * from public.portfolio_messages")).rows.length,0);
+ await roles("service_role");
+ const contactArgs=["Test Sender","visitor@example.com","Test subject","This is a valid test message."];
+ for(let i=0;i<3;i++)await db.query("select public.submit_portfolio_message($1,$2,$3,$4)",contactArgs);
+ await assert.rejects(db.query("select public.submit_portfolio_message($1,$2,$3,$4)",contactArgs),/Rate limit reached/i);
+ await roles("authenticated",OWNER);const inbox=(await db.query("select id,read_at from public.portfolio_messages")).rows;assert.equal(inbox.length,3);
+ await db.query("update public.portfolio_messages set read_at=now() where id=$1",[inbox[0].id]);await db.query("delete from public.portfolio_messages where id=$1",[inbox[1].id]);assert.equal((await db.query("select * from public.portfolio_messages")).rows.length,2);
+ console.log("PASS actual local PostgreSQL-WASM: base setup, repeatable V3 upgrade, anon/guest RLS denial, owner private draft and atomic publish, hidden-record projection, Storage policies, contact throttling, owner inbox.");
+}finally{await db.close()}

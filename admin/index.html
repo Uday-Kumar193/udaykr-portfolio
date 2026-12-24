@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Portfolio Studio · Owner dashboard</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/responsive.css"><link rel="stylesheet" href="admin.css"></head>
+<body class="studio">
+<header class="site-header"><div class="container nav"><a class="brand" href="../index.html"><span class="monogram">UK.</span><span>Portfolio Studio</span></a><div class="nav-actions"><a href="../index.html" class="text-link">Public website</a><button id="theme-toggle" class="icon-button">Dark</button></div></div></header>
+<main class="container admin-main">
+ <div id="setup" class="setup-panel" hidden><h1>Connect your backend</h1><p>The public portfolio is ready. Complete the first-time connection below to enable secure owner editing.</p><p>Every administrator must sign in with an authorized Supabase account, including on localhost.</p><a class="button outline" href="../index.html">View public portfolio</a></div>
+ <div id="login" class="login-panel" hidden><div class="login-kicker">PRIVATE WORKSPACE</div><h1>Owner sign in</h1><p>Sign in using the email and password you created in Supabase Authentication.</p><form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><div class="password-row"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-password" class="button outline" aria-pressed="false">Show</button></div><button type="submit" class="button primary">Sign in</button><p id="login-status" role="status" aria-live="polite"></p><p class="session-note">This workspace locks after 15 minutes of inactivity or when the access token expires. Save drafts regularly. There is no remember-me or public registration option.</p></form></div>
+ <details id="setup-guide" class="setup-guide">
+  <summary>First-time admin setup</summary>
+  <div class="setup-guide-body">
+   <h2>Connect your Supabase project</h2>
+   <ol>
+    <li>Open your dedicated <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase project</a>. For an empty project, run <code>supabase/setup.sql</code>, then <code>supabase/upgrade-v3.sql</code> in SQL Editor. If you already ran both, skip them. If upgrading a configured V2 project, back up the old data and run only the V3 upgrade. Do not rerun the base SQL.</li>
+    <li>Go to Authentication → Users → Add user → Create user. Enter your login email and choose a unique strong password (16+ random characters recommended). Confirm the user and copy its UID.</li>
+    <li>In SQL Editor, replace the placeholder below with that UID and run:</li>
+   </ol>
+   <pre><code>INSERT INTO public.portfolio_admins (user_id)
+VALUES ('YOUR_AUTH_USER_UUID')
+ON CONFLICT (user_id) DO NOTHING;</code></pre>
+   <ol start="4">
+    <li>Disable public sign-ups. Keep email/password sign-in enabled. Under the Email provider, enable Require current password when changing password and secure password change / reauthentication if available.</li>
+    <li>Copy the project URL and public publishable key from the Supabase Connect dialog or API Keys settings. Update <code>js/config.js</code> in the portfolio root:</li>
+   </ol>
+   <pre><code>export const CONFIG = {
+  supabaseUrl: "https://YOUR_PROJECT_REF.supabase.co",
+  publishableKey: "sb_publishable_YOUR_PUBLIC_KEY",
+  contactEnabled: false,
+  turnstileSiteKey: ""
+};</code></pre>
+   <p>Never place an admin password, database password, service-role or secret API key in website source files. Supabase manages the login password. The project URL and publishable key are public values. If you already configured V3, copy those public settings; no new database migration is necessary.</p>
+   <p>Reload this page and sign in. Use <strong>Account &amp; security</strong> inside the dashboard to change your password at any time. Save drafts before changing credentials. A password change signs you out; sign in with the new password. Your published content is not changed.</p>
+   <p class="muted">The public portfolio and admin application code are served by GitHub Pages. The password, access control and private data remain in Supabase. Do not upload confidential documents to public portfolio storage. If you lose access, manage/recover your Auth user in Supabase; revoke the old owner UID if replacing it.</p>
+  </div>
+ </details>
+ <div id="dashboard" hidden>
+ <div class="admin-heading"><div><h1>Portfolio Studio</h1><p id="cloud-state" class="muted" role="status"></p></div><div class="admin-actions"><button id="preview" class="button outline">Preview</button><button id="save" class="button outline">Save draft</button><button id="publish" class="button primary">Publish changes</button><button id="logout" class="button outline">Sign out</button></div></div>
+ <p id="admin-status" role="status" class="notice" hidden></p>
+ <div class="admin-layout"><aside class="admin-sidebar" aria-label="Content menu"><div id="admin-tabs"></div><label class="mobile-tab-label" for="mobile-tabs">Edit section</label><select id="mobile-tabs" aria-label="Edit section"></select><div class="admin-tools"><button id="export" class="button outline">Export backup</button><label class="button outline import-label">Import backup<input type="file" id="import" accept=".json,application/json"></label><button id="discard" class="button outline">Discard edits</button></div></aside><section id="admin-editor" class="editor" aria-label="Content editor" tabindex="-1"></section></div></div>
+</main>
+<dialog id="preview-dialog" aria-label="Draft preview"><div class="preview-toolbar"><strong>Unpublished draft preview</strong><div class="preview-tools"><button id="preview-desktop" class="button outline">Desktop</button><button id="preview-mobile" class="button outline">Mobile</button><button id="close-preview" class="button primary">Close</button></div></div><div class="preview-shell"><iframe id="preview-frame" title="Portfolio draft preview"></iframe></div></dialog>
+<script type="module" src="admin.js"></script></body></html>

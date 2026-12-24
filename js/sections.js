@@ -1,304 +1,65 @@
-/* ============================================
-   SECTIONS MODULE - Renders all UI
-   ============================================ */
-let portfolioData = loadPortfolioData();
-
-// Helper to refresh data from storage
-function refreshPortfolioData() {
-    portfolioData = loadPortfolioData();
+import {$,el,append,link,safeUrl,validEmail} from "./utils.js";
+import {CONFIG} from "./config.js";
+import {upgradeData} from "./model.js";
+import {applyAppearance} from "./theme.js";
+let data,selected="";
+const text=(target,value)=>{const node=typeof target==="string"?$(target):target;if(node)node.textContent=value??""};
+const list=arr=>{const ul=el("ul");for(const x of arr||[])ul.append(el("li","",x));return ul};
+function tags(arr=[]){const node=el("div","tag-list");for(const x of arr)node.append(el("span","tag",x));return node}
+function image(url,alt,cls){const src=safeUrl(url);if(!src)return null;const img=el("img",cls);img.src=src;img.alt=alt||"";img.loading="lazy";img.onerror=()=>img.remove();return img}
+function anchor(label,id,cls="text-link"){const a=el("a",cls,label);a.href="#"+id;return a}
+function publicItems(key){return data[key].filter(x=>x.visible!==false)}
+function pdfLink(label,url){const href=safeUrl(url);if(!href)return null;const u=new URL(href);if(CONFIG.supabaseUrl&&u.href.startsWith(CONFIG.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/portfolio-assets/"))u.searchParams.set("download","");const a=el("a","text-link",label);a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";return a}
+function gallery(p){const box=el("div","project-gallery");for(const m of p.gallery||[]){const pic=image(m.value,m.label,"");if(pic){const a=link("",m.value,"",{external:true});a.append(pic);box.append(a)}}return box}
+function details(p){const box=el("details");append(box,el("summary","",data.site.detailsLabel||"Details"));if(p.details?.length)box.append(list(p.details));if(p.gallery?.length)box.append(gallery(p));return box}
+function projectLinks(p){const node=el("div","project-links");append(node,link(p.repoLabel||"Source code",p.repo,"text-link",{external:true}),link(p.demoLabel||"Live demo",p.demo,"text-link",{external:true}),pdfLink(p.documentLabel||"Documentation",p.documentUrl));for(const x of p.links||[])append(node,link(x.value,x.label,"text-link",{external:true}));return node}
+function metrics(arr){const box=el("div","metrics");for(const m of arr||[])box.append(append(el("div","metric"),el("strong","",m.value),el("small","",m.label)));return box}
+function projectBody(p,node,showMetrics=true){append(node,el("div","project-label",[p.category,p.status,p.period||[p.startDate,p.endDate].filter(Boolean).join(" – ")].filter(Boolean).join(" · ")),el("h3","",p.name),el("div","project-subtitle",p.subtitle),el("p","",p.description));if(showMetrics&&p.metrics?.length)node.append(metrics(p.metrics));node.append(tags(p.stack));if(p.details?.length||p.gallery?.length)node.append(details(p));node.append(projectLinks(p));return node}
+function card(p){return projectBody(p,append(el("article","project-card"),image(p.imageUrl,p.imageAlt,"project-image")))}
+function featured(p){const node=el("article","featured"),info=projectBody(p,el("div","featured-info"),false),art=el("div","featured-art");append(art,image(p.imageUrl,p.imageAlt,"project-image"),el("div","featured-art-title",p.name));const blocks=el("div","index-evidence");for(const m of p.metrics||[])blocks.append(append(el("div","index-block"),el("strong","",m.value),el("span","",m.label)));if(blocks.childElementCount)art.append(blocks);const rows=el("div","evidence-lines");for(const item of p.evidence||[])rows.append(append(el("div","evidence-row"),el("span","",item.value),el("small","",item.label)));if(!rows.childElementCount)for(const s of p.stack.slice(0,4))rows.append(el("div","evidence-row",s));art.append(rows);return append(node,info,art)}
+function renderProjects(){
+ const projects=publicItems("projects"),keys=["",...new Set(projects.map(p=>p.category).filter(Boolean))];if(!keys.includes(selected)||!data.site.showFilters)selected="";
+ const controls=$("#filters");controls.replaceChildren();controls.parentElement.hidden=!data.site.showFilters;
+ for(const c of keys){const b=el("button","filter"+(c===selected?" active":""),c||data.site.allFilterLabel||"All");b.type="button";b.setAttribute("aria-pressed",String(c===selected));b.onclick=()=>{selected=c;renderProjects();controls.children[keys.indexOf(c)]?.focus()};controls.append(b)}
+ const f=$("#featured");f.replaceChildren();const chosen=selected===""?projects.filter(p=>p.featured):[];for(const p of chosen)f.append(featured(p));
+ const shown=projects.filter(p=>(selected===""||p.category===selected)&&!chosen.includes(p)),grid=$("#project-grid");grid.classList.toggle("list",data.site.projectLayout==="list");grid.replaceChildren(...shown.map(card));if(!shown.length&&!chosen.length)grid.append(el("p","empty","No projects match this selection."));text("#project-count",(shown.length+chosen.length)+" projects displayed")
 }
-
-// ========== STAT CARDS ==========
-function createStatCard(label, value, icon) {
-    return `
-        <div class="stat-card">
-            <i class="fas ${icon} stat-icon"></i>
-            <div class="stat-number">${value}</div>
-            <div class="stat-label">${label}</div>
-        </div>
-    `;
+function renderHighlights(){const target=$("#highlights");target.replaceChildren();for(const h of publicItems("highlights")){if(h.projectId&&!publicItems("projects").some(p=>p.id===h.projectId))continue;target.append(append(el("div","proof-item"),el("strong","proof-value",h.value),el("span","proof-label",h.label),el("span","proof-note",h.note)))}}
+function renderHero(){
+ const p=data.profile,s=data.site,art=$("#hero-art"),grid=$(".hero-grid"),visible=data.sections.filter(x=>x.visible);
+ text("#nav-name",s.brandName||p.name);const mark=$("#brand-mark");mark.replaceChildren();const brand=image(s.logoUrl,"","brand-img");if(brand){mark.classList.add("has-logo");mark.append(brand)}else{mark.classList.remove("has-logo");mark.textContent=s.monogram}
+ $(".brand").setAttribute("aria-label",(s.brandName||p.name)+" home");
+ $("#hero-name").replaceChildren(document.createTextNode(p.name),el("span","hero-period","."));text("#hero-headline",p.headline);text("#hero-education",p.education);text("#hero-subtitle",p.subtitle);
+ $(".availability")?.remove();if(p.availability)$("#hero-subtitle").after(el("p","availability",p.availability));
+ const socials=$("#hero-socials");socials.replaceChildren();socials.hidden=!s.showSocials;
+ append(socials,link("GitHub",p.github,"",{external:true}),link("LinkedIn",p.linkedin,"",{external:true}),...publicItems("socials").map(x=>link(x.label,x.url,"",{external:true})),el("span","",p.location));
+ const actions=$("#hero-actions");actions.replaceChildren();if(s.heroCTA){const target=visible.find(x=>x.id===s.heroTarget)||visible.find(x=>x.id!=="home");if(target)actions.append(anchor(s.heroCTA,target.id==="highlights"?"highlights-section":target.id,"button primary"))}
+ if(s.showResume){const resume=safeUrl(p.resumeUrl);if(resume){const a=pdfLink(s.resumeLabel||"Resume",p.resumeUrl);a.className="button secondary";a.download="Resume.pdf";actions.append(a)}else{const a=el("a","button secondary",s.profilePdfLabel||"Profile PDF");a.href="assets/profile-summary.pdf";a.download="Profile-Summary.pdf";actions.append(a)}}
+ art.replaceChildren();let img=s.heroMode==="photo"?image(p.photoUrl,p.photoAlt||p.name,"hero-photo"):null;if(img){img.loading="eager";art.append(img)}
+ else if(s.heroMode==="diagram"){append(art,append(el("div","diagram-header"),el("span","",s.heroTitle),el("span","diagram-dot",s.heroBadge)));const diagram=el("div","diagram");for(const [i,k] of s.heroNodes.entries()){if(i)diagram.append(el("div","diagram-line"));const n=el("div","diagram-node"+(i===s.heroNodes.length-1?" output":""));n.append(el("span","",k.value));if(k.label)n.append(el("small","",k.label));diagram.append(n)}art.append(diagram,append(el("div","diagram-footer"),el("span","",s.heroFooter),el("span","",s.heroCaption)))}
+ art.hidden=!art.childElementCount;grid.classList.toggle("no-art",art.hidden)
 }
-
-// ========== HOME SECTION ==========
-function renderHomeSection() {
-    const data = portfolioData;
-    const totalSkills = data.skills.reduce((sum, cat) => sum + cat.items.length, 0);
-    return `
-        <div class="animate-slideUp">
-            <div class="hero">
-                <h1><i class="fas fa-laptop-code"></i> Welcome to My Portfolio</h1>
-                <p>${data.title} | ${data.designation}</p>
-                <div class="flex-center mt-2">
-                    <button class="btn btn-primary btn-lg" onclick="navigateToSection('projects')"><i class="fas fa-briefcase"></i> View My Projects</button>
-                    <button class="btn btn-outline btn-lg ml" onclick="downloadResume()"><i class="fas fa-download"></i> Download Resume</button>
-                </div>
-            </div>
-            <div class="card mb-2">
-                <div class="profile-card">
-                    <div class="profile-image-wrapper">
-                        <div class="profile-image">
-                            <img src="${data.profileImage}" alt="${data.name}">
-                        </div>
-                    </div>
-                    <div class="profile-content">
-                        <h2>${data.name}</h2>
-                        <div class="profile-designation">${data.designation}</div>
-                        <p class="profile-objective">${data.objective}</p>
-                        <div class="contact-info">
-                            <div class="contact-item"><i class="fas fa-envelope"></i><span>${data.email}</span></div>
-                            <div class="contact-item"><i class="fas fa-phone"></i><span>${data.phone}</span></div>
-                            <div class="contact-item"><i class="fas fa-map-marker-alt"></i><span>${data.location}</span></div>
-                        </div>
-                        <div class="flex" style="margin-top:1.5rem">
-                            <a href="${data.github}" target="_blank" class="btn btn-primary btn-sm"><i class="fab fa-github"></i> GitHub</a>
-                            <a href="${data.linkedin}" target="_blank" class="btn btn-secondary btn-sm"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                            <a href="mailto:${data.email}" class="btn btn-success btn-sm"><i class="fas fa-envelope"></i> Email</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="grid-4 mb-2">
-                ${createStatCard('Projects', data.projects.length, 'fa-briefcase')}
-                ${createStatCard('Skills', totalSkills, 'fa-star')}
-                ${createStatCard('Experience', 'Internship Ready', 'fa-rocket')}
-                ${createStatCard('Achievements', data.achievements.length, 'fa-trophy')}
-            </div>
-        </div>
-    `;
+function renderCustom(){document.querySelectorAll(".custom-section").forEach(n=>n.remove());for(const x of publicItems("customSections")){const section=el("section","section container custom-section");section.id=x.id;const head=el("div","section-heading"),headText=append(el("div"),el("h2","",x.title),el("p","",x.description));head.append(headText);const copy=append(el("div"),el("p","custom-content",x.body),x.items.length?list(x.items):null,link(x.linkLabel||"Learn more",x.link,"text-link",{external:true}));append(section,head,append(el("div","custom-layout"),copy,image(x.imageUrl,x.imageAlt,"custom-image")));$("#main").append(section)}}
+function sectionElement(id){return document.getElementById(id==="highlights"?"highlights-section":id)}
+function renderSections(){
+ renderCustom();const config=data.sections,newNav=$("#nav-links");newNav.replaceChildren();for(const row of config){const section=sectionElement(row.id);if(!section)continue;section.hidden=!row.visible;$("#main").append(section);if(row.id!=="home"&&row.id!=="highlights"){const heading=section.querySelector("h2");text(heading,row.title);let desc=section.querySelector(".section-heading p, .section-subtitle")||(row.id==="contact"?section.querySelector(".contact-grid>div>p"):null);if(!desc&&heading&&row.description){desc=el("p","muted section-subtitle");heading.after(desc)}if(desc){text(desc,row.description);desc.hidden=!row.description}}
+ if(row.id==="highlights"){section.setAttribute("aria-label",row.title||"Highlights");section.querySelector(".highlights-heading")?.remove();if((row.title&&row.title!=="Engineering highlights")||row.description){const h=append(el("div","container highlights-heading"),el("h2","",row.title),el("p","muted",row.description));section.prepend(h)}}
+ if(row.visible&&row.inNav&&row.navLabel)newNav.append(anchor(row.navLabel,section.id,""))}
+ const contact=data.sections.find(s=>s.id==="contact");$("#nav-cta").hidden=!contact?.visible||!data.site.navCTA;text("#nav-cta",data.site.navCTA);
+ // When there is no visible highlights content, remove the otherwise empty band.
+ if(!$("#highlights").childElementCount)sectionElement("highlights").hidden=true;
 }
-
-// ========== INTERNSHIP SECTION ==========
-function renderInternshipSection() {
-    const data = portfolioData;
-    const internships = data.internships || [];
-    if (internships.length === 0) {
-        return `
-            <div class="animate-slideUp">
-                <div class="hero"><h1><i class="fas fa-briefcase"></i> Internship</h1><p>My professional experience</p></div>
-                <div class="card text-center"><p>No internship entries yet. Add one from the admin panel.</p></div>
-            </div>
-        `;
-    }
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-briefcase"></i> Internship Experience</h1><p>Where I've applied my skills</p></div>
-            <div class="grid-2 stagger">
-                ${internships.map(intern => `
-                    <div class="card">
-                        <h3 style="color:var(--primary);">${intern.title}</h3>
-                        <p><strong>${intern.company}</strong> | ${intern.duration}</p>
-                        <p class="text-muted">${intern.description}</p>
-                        ${intern.responsibilities && intern.responsibilities.length ? `<ul>${intern.responsibilities.map(r => `<li>${r}</li>`).join('')}</ul>` : ''}
-                    </div>
-                `).join('')}
-            </div>
-        </div>
-    `;
+function renderInfo(){
+ const p=data.profile,s=data.site;
+ $("#experience-list").replaceChildren(...publicItems("experience").map(x=>append(el("article","experience-row"),append(el("div","experience-meta"),image(x.logoUrl,x.organization,"record-logo"),el("strong","",x.organization),el("span","",[x.period,x.location,x.type].filter(Boolean).join(" · "))),append(el("div"),el("h3","",x.role),el("p","",x.description),x.details.length?list(x.details):null,tags(x.stack),append(el("div","project-links"),link("Organization / project",x.link,"text-link",{external:true}),pdfLink("Certificate",x.certificateUrl))))));
+ $("#skills-list").replaceChildren(...publicItems("skills").sort((a,b)=>Number(b.featured)-Number(a.featured)).map(x=>append(el("article","skill-group"),image(x.iconUrl,x.category,"record-logo"),el("h3","",x.category),x.proficiency?el("p","muted",x.proficiency):null,tags(x.items),x.skillLevels?.length?metrics(x.skillLevels):null,x.technologyIcons?.length?append(el("div","skill-icons"),...x.technologyIcons.map(m=>append(el("div","skill-icon"),image(m.value,m.label,""),el("span","",m.label)))):null)));
+ text("#about-text",p.about);text("#interests",p.interests);text("#interest-heading",s.aboutInterestsHeading);text("#education-heading",s.educationHeading);$(".career-objective")?.remove();if(p.careerObjective)$("#about-text").after(el("p","extra-profile career-objective",p.careerObjective));
+ $("#education-list").replaceChildren(...publicItems("education").map(x=>append(el("article","edu-row"),image(x.logoUrl,x.institution,"record-logo"),el("h3","",x.degree),el("p","",x.institution),el("p","",[x.period,x.location,x.grade].filter(Boolean).join(" · ")),x.details.length?list(x.details):null)));
+ $("#achievements-list").replaceChildren(...publicItems("achievements").map(x=>{const node=append(el("article","achievement"),el("strong","",x.title),el("span","",x.category));const extra=append(el("div","achievement-details"),image(x.imageUrl,x.title,"record-logo"),el("div","",[x.issuer,x.date].filter(Boolean).join(" · ")),el("p","",x.description),append(el("div","project-links"),link("Credential",x.url,"text-link",{external:true}),pdfLink("Certificate PDF",x.documentUrl)));if(x.issuer||x.date||x.description||x.url||x.imageUrl||x.documentUrl)node.append(extra);return node}));
+ const contact=$("#contact-links");contact.replaceChildren();const email=validEmail(p.email)?"mailto:"+p.email:"";append(contact,link(p.email,email,"",{email:true}),p.phone?el("span","",p.phone):null,link("LinkedIn",p.linkedin,"",{external:true}),link("GitHub",p.github,"",{external:true}),...publicItems("socials").map(x=>link(x.label,x.url,"",{external:true})));
+ const fallback=$("#email-fallback");if(email){fallback.href=email;fallback.hidden=false}else fallback.hidden=true;text(fallback,s.contactFallbackLabel);
+ text("#contact-card-title",s.contactCardHeading);for(const [id,label] of [["contact-name","contactNameLabel"],["contact-email","contactEmailLabel"],["contact-subject","contactSubjectLabel"],["contact-message","contactMessageLabel"]])text($("label[for='"+id+"']"),s[label]);text($("#contact-form button[type=submit]"),s.contactSubmitLabel);text("#contact-privacy",s.contactPrivacy);text("#contact-status",s.contactOfflineText);
+ text("#footer-name",s.footerText||("© "+new Date().getFullYear()+" "+p.name));$("#footer-name").hidden=!s.showCopyright&&!s.footerText;text("#back-top",s.backTopLabel);text("#owner-link",s.ownerLabel);$("#owner-link").hidden=!s.showOwnerLink;$(".custom-footer-links")?.remove();if(s.footerLinks?.length){const footer=el("div","custom-footer-links");for(const x of s.footerLinks)append(footer,link(x.value,x.label,"",{external:true}));$(".footer").append(footer)}
 }
-
-// ========== ABOUT SECTION (with Languages) ==========
-function renderAboutSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-user"></i> About Me</h1><p>Get to know me better</p></div>
-            <div class="card mb-2">
-                <h2 class="card-title">My Story</h2>
-                <p>${data.aboutStory || 'I am ' + data.name + ', a passionate Electronics and Communication Engineering student at NIT Calicut. My journey in technology has been driven by a deep interest in Artificial Intelligence, Machine Learning, and Embedded Systems.'}</p>
-                <p>${data.aboutParagraph2 || 'Throughout my academic career, I have worked on multiple projects spanning machine learning applications, embedded systems design, and full-stack development. I believe in learning through hands-on experience and continuously pushing the boundaries of what I can achieve.'}</p>
-                <p>${data.aboutParagraph3 || 'I am actively seeking internship opportunities where I can apply my technical skills and contribute to real-world challenges. Let\'s collaborate and build something amazing together!'}</p>
-            </div>
-
-            <!-- Languages Section -->
-            <div class="card mb-2">
-                <h2 class="card-title"><i class="fas fa-language"></i> Languages</h2>
-                <div class="grid-2">
-                    ${(data.languages || []).map(lang => `
-                        <div style="padding:1.5rem; background:var(--bg-light); border-radius:var(--radius-md);">
-                            <h4 style="margin-bottom:0.5rem;">${lang.language}</h4>
-                            <p class="text-muted">${lang.proficiency}</p>
-                        </div>
-                    `).join('')}
-                </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">Interests & Hobbies</h2>
-                <div class="grid-3">
-                    ${(data.interests || []).map(interest => {
-                        let icon = 'star';
-                        if (interest === 'Cricket') icon = 'cricket';
-                        else if (interest === 'Badminton') icon = 'badminton';
-                        else if (interest === 'Chess') icon = 'chess';
-                        else if (interest === 'Listening to Music') icon = 'music';
-                        else if (interest === 'Reading Books') icon = 'book';
-                        else if (interest === 'AI & Machine Learning') icon = 'brain';
-                        return `
-                            <div style="padding:1.5rem; background:var(--bg-light); border-radius:var(--radius-md); text-align:center;">
-                                <i class="fas fa-${icon}" style="font-size:2rem; color:var(--primary); margin-bottom:0.75rem;"></i>
-                                <h4>${interest}</h4>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-// ========== PROJECTS SECTION ==========
-function renderProjectsSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-briefcase"></i> My Projects</h1><p>Showcasing my technical expertise and innovations</p></div>
-            <div class="grid-2 stagger mb-2">
-                ${data.projects.map(project => `
-                    <div class="card" style="cursor:pointer;" onclick="showProjectDetails('${project.id}')">
-                        <div style="height:200px; background:linear-gradient(135deg, var(--primary), var(--secondary)); border-radius:var(--radius-md); overflow:hidden; margin-bottom:1rem;"><img src="${project.image}" style="width:100%; height:100%; object-fit:cover;"></div>
-                        <span class="badge badge-primary">${project.category}</span>
-                        <h3 style="margin:1rem 0;">${project.title}</h3>
-                        <p class="text-muted">${project.description}</p>
-                        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">${project.technologies.map(t => `<span class="badge" style="background:rgba(124,58,237,0.15); color:var(--secondary);">${t}</span>`).join('')}</div>
-                        <div class="flex">
-                            ${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" class="btn btn-sm btn-primary">View Live</a>` : ''}
-                            ${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" class="btn btn-sm btn-secondary">GitHub</a>` : ''}
-                            <button class="btn btn-sm btn-info" onclick="event.stopPropagation(); showProjectDetails('${project.id}')">Details</button>
-                        </div>
-                    </div>
-                `).join('')}
-            </div>
-        </div>
-    `;
-}
-
-function showProjectDetails(projectId) {
-    const project = portfolioData.projects.find(p => p.id == projectId);
-    if (!project) return;
-    const content = `
-        <div><img src="${project.image}" style="width:100%; max-height:300px; object-fit:cover; border-radius:var(--radius-md); margin-bottom:1rem;">
-        <h4>${project.title}</h4><p>${project.description}</p>
-        <h5>Details:</h5><ul>${project.details.map(d => `<li>${d}</li>`).join('')}</ul>
-        <h5>Technologies:</h5><div>${project.technologies.map(t => `<span class="badge badge-primary">${t}</span>`).join(' ')}</div>
-        <div style="margin-top:1rem;">${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" class="btn btn-primary">Live</a> ` : ''}${project.githubUrl ? `<a href="${project.githubUrl}" target="_blank" class="btn btn-secondary">GitHub</a>` : ''}</div>
-    `;
-    showModal(project.title, content, [{id:'close', label:'Close', class:'btn btn-secondary'}]);
-}
-
-// ========== SKILLS SECTION ==========
-function renderSkillsSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-star"></i> My Skills</h1><p>Technical expertise and competencies</p></div>
-            ${data.skills.map(sg => {
-                let icon = 'code';
-                if (sg.category === 'AI/ML') icon = 'brain';
-                else if (sg.category === 'Embedded Systems') icon = 'microchip';
-                else if (sg.category === 'Tools & Platforms') icon = 'wrench';
-                else if (sg.category === 'Soft Skills') icon = 'handshake';
-                return `
-                    <div class="card mb-2">
-                        <h2 class="card-title"><i class="fas fa-${icon}"></i> ${sg.category}</h2>
-                        <div class="grid-3">${sg.items.map(skill => `<div style="padding:1rem; background:var(--bg-light); border-radius:var(--radius-md); border-left:4px solid var(--primary);"><h4>${skill}</h4></div>`).join('')}</div>
-                    </div>
-                `;
-            }).join('')}
-        </div>
-    `;
-}
-
-// ========== EDUCATION SECTION ==========
-function renderEducationSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-graduation-cap"></i> Education</h1><p>My academic journey</p></div>
-            <div class="grid-2 stagger">${data.education.map(edu => `
-                <div class="card">
-                    <div style="display:flex; justify-content:space-between;"><div><h3 style="color:var(--primary);">${edu.degree}</h3><p><strong>${edu.institution}</strong></p></div><span class="badge badge-primary">${edu.period}</span></div>
-                    <div style="background:var(--bg-light); padding:1rem; border-radius:var(--radius-md); margin:1rem 0;">${edu.cgpa ? `<p><strong>CGPA:</strong> ${edu.cgpa}</p>` : edu.marks ? `<p><strong>Marks:</strong> ${edu.marks}</p>` : ''}${edu.semester ? `<p><strong>Status:</strong> ${edu.semester}</p>` : ''}</div>
-                    ${edu.details.length ? `<ul>${edu.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
-                </div>
-            `).join('')}</div>
-        </div>
-    `;
-}
-
-// ========== ACHIEVEMENTS SECTION ==========
-function renderAchievementsSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-trophy"></i> Achievements & Activities</h1><p>Recognitions and milestones</p></div>
-            <div class="grid-2 stagger">${(data.achievements || []).map((ach, idx) => `
-                <div class="card" style="border-left:4px solid var(--success); position:relative;">
-                    <div style="position:absolute; top:-15px; left:20px; width:30px; height:30px; background:var(--success); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:700;">${idx+1}</div>
-                    <h3 style="margin-top:1rem;"><i class="fas fa-star" style="color:var(--warning);"></i> ${ach.title}</h3>
-                    <p class="text-muted">${ach.description}</p>
-                </div>
-            `).join('')}</div>
-        </div>
-    `;
-}
-
-// ========== CONTACT SECTION ==========
-function renderContactSection() {
-    const data = portfolioData;
-    return `
-        <div class="animate-slideUp">
-            <div class="hero"><h1><i class="fas fa-envelope"></i> Get In Touch</h1><p>Let's connect</p></div>
-            <div class="grid-2 mb-2">
-                <div class="card">
-                    <h2 class="card-title">Contact Information</h2>
-                    <div><h4><i class="fas fa-envelope"></i> Email</h4><a href="mailto:${data.email}">${data.email}</a></div>
-                    <div class="mt"><h4><i class="fas fa-phone"></i> Phone</h4><a href="tel:${data.phone}">${data.phone}</a></div>
-                    <div class="mt"><h4><i class="fas fa-map-marker-alt"></i> Location</h4><p>${data.location}</p></div>
-                    <div class="mt"><h4>Connect</h4>
-                        <div class="social-links">
-                            <a href="${data.github}" target="_blank"><i class="fab fa-github"></i></a>
-                            <a href="${data.linkedin}" target="_blank"><i class="fab fa-linkedin"></i></a>
-                            <a href="mailto:${data.email}"><i class="fas fa-envelope"></i></a>
-                            <a href="${data.instagram || '#'}" target="_blank"><i class="fab fa-instagram"></i></a>
-                            <a href="${data.twitter || '#'}" target="_blank"><i class="fab fa-x-twitter"></i></a>
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <h2 class="card-title">Send Me A Message</h2>
-                    <form id="contactForm">
-                        <div class="form-group"><label>Your Name</label><input type="text" id="contactName" required></div>
-                        <div class="form-group"><label>Your Email</label><input type="email" id="contactEmail" required></div>
-                        <div class="form-group"><label>Subject</label><input type="text" id="contactSubject" required></div>
-                        <div class="form-group"><label>Message</label><textarea id="contactMessage" rows="4" required></textarea></div>
-                        <button type="button" class="btn btn-primary btn-block" onclick="sendContactMessage()"><i class="fas fa-send"></i> Send Message</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-function sendContactMessage() {
-    const name = document.getElementById('contactName')?.value;
-    const email = document.getElementById('contactEmail')?.value;
-    const subject = document.getElementById('contactSubject')?.value;
-    const message = document.getElementById('contactMessage')?.value;
-    if (!name || !email || !subject || !message) return showToast('❌ Fill all fields', 'error');
-    if (!isValidEmail(email)) return showToast('❌ Invalid email', 'error');
-    saveContactMessage(name, email, subject, message);
-    showToast('✅ Message sent!', 'success');
-    document.getElementById('contactForm').reset();
-}
-
-function downloadResume() {
-    const data = portfolioData;
-    const content = `UDAY KUMAR\n${data.title}\nEmail: ${data.email}\nPhone: ${data.phone}\n\nOBJECTIVE:\n${data.objective}\n\nPROJECTS:\n${data.projects.map(p => `- ${p.title}: ${p.description}`).join('\n')}\n\nSKILLS:\n${data.skills.map(s => `${s.category}: ${s.items.join(', ')}`).join('\n')}`;
-    const blob = new Blob([content], {type: 'text/plain'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Uday_Kumar_Resume.txt';
-    a.click();
-    URL.revokeObjectURL(a.href);
-    showToast('✅ Resume downloaded', 'success');
-}
+function renderMeta(){const p=data.profile,s=data.site;document.title=s.seoTitle||p.name+" — "+p.headline;const meta=(selector,value)=>{const m=$(selector);if(m)m.content=value};meta('meta[name="description"]',s.seoDescription);meta('meta[property="og:title"]',s.socialTitle||document.title);meta('meta[property="og:description"]',s.seoDescription);let social=$('meta[property="og:image"]');if(s.socialImage&&safeUrl(s.socialImage)){if(!social){social=el("meta");social.setAttribute("property","og:image");document.head.append(social)}social.content=safeUrl(s.socialImage)}else social?.remove();const favicon=$('link[rel="icon"]');favicon.href=safeUrl(s.faviconUrl)||"assets/favicon.svg";if(s.faviconUrl)favicon.removeAttribute("type");else favicon.type="image/svg+xml"}
+export function renderPortfolio(raw){data=upgradeData(raw);applyAppearance(data.site);renderMeta();renderHero();renderHighlights();renderProjects();renderInfo();renderSections();const repo=$("#all-repos"),url=safeUrl(data.site.repositoryUrl)|| (safeUrl(data.profile.github)?safeUrl(data.profile.github).replace(/\/$/,"")+"?tab=repositories":"");repo.hidden=!url||!data.site.repositoryLabel;if(url){repo.href=url;repo.target="_blank";repo.rel="noopener noreferrer";text(repo,data.site.repositoryLabel)}return data}

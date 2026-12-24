@@ -1,111 +1,53 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uday Kumar - Portfolio | Electronics & AI Engineer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/animations.css">
-    <link rel="stylesheet" href="css/responsive.css">
-    <link rel="stylesheet" href="css/admin.css">
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="description" content="Uday Kumar — AI engineering, multimodal RAG, deep learning, scientific ML and model optimization. Explore projects and research at NIT Calicut.">
+ <meta name="theme-color" content="#101d34"><meta property="og:title" content="Uday Kumar | AI Engineering Portfolio">
+ <meta property="og:description" content="Research, intelligent systems and practical AI engineering."><title>Uday Kumar — AI Engineering & ML</title>
+ <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css"><link rel="stylesheet" href="css/animations.css">
 </head>
-<body class="light-mode">
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <i class="fas fa-code"></i>
-                <span>Uday Kumar</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#home" data-section="home" class="nav-link active">Home</a></li>
-                <li><a href="#about" data-section="about" class="nav-link">About</a></li>
-                <li><a href="#projects" data-section="projects" class="nav-link">Projects</a></li>
-                <li><a href="#skills" data-section="skills" class="nav-link">Skills</a></li>
-                <li><a href="#education" data-section="education" class="nav-link">Education</a></li>
-                <li><a href="#achievements" data-section="achievements" class="nav-link">Achievements</a></li>
-                <li><a href="#internship" data-section="internship" class="nav-link">Internship</a></li>
-                <li><a href="#contact" data-section="contact" class="nav-link">Contact</a></li>
-            </ul>
-            <div class="nav-controls">
-                <button id="themeToggle" class="theme-btn" title="Toggle Dark Mode"><i class="fas fa-moon"></i></button>
-                <button id="adminToggle" class="admin-btn" title="Admin Panel"><i class="fas fa-cog"></i></button>
-                <button class="mobile-menu-btn" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
-            </div>
-        </div>
-    </nav>
-
-    <div id="toastContainer" class="toast-container"></div>
-
-    <!-- Admin Panel Sidebar -->
-    <div id="adminPanel" class="admin-panel">
-        <div class="admin-header">
-            <h2><i class="fas fa-cog"></i> Admin Panel</h2>
-            <button class="admin-close" id="adminClose"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="admin-tabs">
-            <button class="admin-tab-btn active" data-tab="profile" onclick="switchAdminTab('profile')"><i class="fas fa-user"></i> Profile</button>
-            <button class="admin-tab-btn" data-tab="about" onclick="switchAdminTab('about')"><i class="fas fa-user-circle"></i> About</button>
-            <button class="admin-tab-btn" data-tab="projects" onclick="switchAdminTab('projects')"><i class="fas fa-briefcase"></i> Projects</button>
-            <button class="admin-tab-btn" data-tab="skills" onclick="switchAdminTab('skills')"><i class="fas fa-star"></i> Skills</button>
-            <button class="admin-tab-btn" data-tab="education" onclick="switchAdminTab('education')"><i class="fas fa-graduation-cap"></i> Education</button>
-            <button class="admin-tab-btn" data-tab="achievements" onclick="switchAdminTab('achievements')"><i class="fas fa-trophy"></i> Achievements</button>
-            <button class="admin-tab-btn" data-tab="internship" onclick="switchAdminTab('internship')"><i class="fas fa-briefcase"></i> Internship</button>
-            <button class="admin-tab-btn" data-tab="messages" onclick="switchAdminTab('messages')"><i class="fas fa-envelope"></i> Messages</button>
-            <button class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')"><i class="fas fa-sliders-h"></i> Settings</button>
-        </div>
-        <div class="admin-content" id="adminContent"></div>
+<body>
+ <a class="skip" href="#main">Skip to content</a>
+ <header class="site-header"><div class="container nav">
+  <a class="brand" href="#home" aria-label="Uday Kumar home"><span class="monogram" id="brand-mark">UK.</span><span id="nav-name">Uday Kumar</span></a>
+  <button class="menu-toggle icon-button" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">Menu</button>
+  <nav id="nav-links" aria-label="Main"><a href="#projects">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <div class="nav-actions"><button id="theme-toggle" class="icon-button" aria-label="Switch to dark theme" title="Switch theme">Dark</button><a id="nav-cta" class="nav-cta" href="#contact">Get in touch</a></div>
+ </div></header>
+ <main id="main">
+  <section id="home" class="hero"><div class="container hero-grid">
+    <div class="hero-copy"><p id="hero-education" class="hero-context">NIT Calicut · Electronics & Communication Engineering</p><h1 id="hero-name">Uday Kumar<span class="hero-period">.</span></h1><h2 id="hero-headline">AI Engineering &amp; Machine Learning</h2><p id="hero-subtitle" class="hero-description">Building intelligent AI systems, from research to real-world applications.</p>
+    <div id="hero-actions" class="actions"><a class="button primary" href="#projects">Explore my work</a><a class="button secondary" href="assets/profile-summary.pdf" download>Profile PDF</a></div><div id="hero-socials" class="hero-socials"></div></div>
+    <div id="hero-art" class="hero-art">
+      <div class="diagram-header"><span>ResearchIQ / system design</span><span class="diagram-dot">Multimodal RAG</span></div>
+      <div class="diagram" aria-label="ResearchIQ architecture: papers and queries, hybrid retrieval, reciprocal rank fusion, Gemini and citations">
+       <div class="diagram-input"><span>Research papers</span><span>User query</span></div>
+       <div class="diagram-line"></div><div class="diagram-node"><span>Extract &amp; embed</span><small>PyMuPDF · FastEmbed</small></div>
+       <div class="diagram-line"></div><div class="diagram-input search-nodes"><span>BM25<br><small>Keyword</small></span><span>HNSW<br><small>Dense search</small></span></div>
+       <div class="diagram-line"></div><div class="diagram-node fusion">Reciprocal Rank Fusion</div>
+       <div class="diagram-line"></div><div class="diagram-node output">Gemini · Cited answer</div>
+      </div><div class="diagram-footer"><span>From research to answers</span><span>Text + visual metadata</span></div>
     </div>
-    <div id="adminOverlay" class="admin-overlay" onclick="closeAdminPanel()"></div>
-
-    <!-- Main Content -->
-    <div class="main-container">
-        <div id="root"></div>
-    </div>
-
-    <!-- Dynamic Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h4>About Me</h4>
-                <p>Electronics and Communication Engineering student passionate about AI, Machine Learning, and Embedded Systems.</p>
-            </div>
-            <div class="footer-section">
-                <h4>Quick Links</h4>
-                <ul>
-                    <li><a href="#home" data-section="home">Home</a></li>
-                    <li><a href="#projects" data-section="projects">Projects</a></li>
-                    <li><a href="#skills" data-section="skills">Skills</a></li>
-                    <li><a href="#contact" data-section="contact">Contact</a></li>
-                </ul>
-            </div>
-            <!-- Dynamic contact info section -->
-            <div class="footer-section" id="footerContactInfo">
-                <!-- Will be filled by JavaScript -->
-            </div>
-            <div class="footer-section">
-                <h4>Follow Me</h4>
-                <div class="social-links">
-                    <a href="https://github.com/Uday-Kumar193" target="_blank"><i class="fab fa-github"></i></a>
-                    <a href="https://linkedin.com/in/uday-kumar-a89b01281" target="_blank"><i class="fab fa-linkedin"></i></a>
-                    <a href="#" id="footerEmailLink" target="_blank"><i class="fas fa-envelope"></i></a>
-                    <a href="#" id="footerTwitterLink" target="_blank"><i class="fab fa-x-twitter"></i></a>
-                    <a href="#" id="footerInstagramLink" target="_blank"><i class="fab fa-instagram"></i></a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2024 Uday Kumar. All Rights Reserved. | Designed with <i class="fas fa-heart"></i> by Me</p>
-        </div>
-    </footer>
-
-    <!-- Scripts -->
-    <script src="js/storage.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/sections.js"></script>
-    <script src="js/admin.js"></script>
-    <script src="js/navigation.js"></script>
-    <script src="js/app.js"></script>
-</body>
-</html>
+  </div></section>
+  <section id="highlights-section" class="proof" aria-label="Engineering highlights"><div class="container proof-grid" id="highlights"></div></section>
+  <section id="projects" class="section container"><div class="section-heading"><div><h2>Selected work</h2><p>Practical systems, research and engineering experiments.</p></div><a id="all-repos" class="text-link" href="https://github.com/Uday-Kumar193?tab=repositories">All repositories</a></div>
+   <div id="featured"></div><div class="project-controls"><div id="filters" class="filters" role="group" aria-label="Filter projects"></div></div><div id="project-grid" class="project-grid"></div><p id="project-count" class="muted" aria-live="polite"></p>
+  </section>
+  <section id="experience" class="section band"><div class="container"><div class="section-heading"><div><h2>Research &amp; experience</h2><p>Where I have applied engineering knowledge.</p></div></div><div id="experience-list" class="experience-list"></div></div></section>
+  <section id="skills" class="section container"><div class="section-heading"><div><h2>Technical toolkit</h2><p>From model development to retrieval and deployment.</p></div></div><div id="skills-list" class="skills-list"></div></section>
+  <section id="about" class="section band"><div class="container about-grid"><div><h2>About me</h2><p id="about-text" class="about-copy"></p><h3 id="interest-heading">Currently exploring</h3><p id="interests" class="muted"></p></div><div><h2 id="education-heading">Education</h2><div id="education-list"></div></div></div></section>
+  <section id="achievements" class="section container"><div class="section-heading"><div><h2>Certifications &amp; achievements</h2></div></div><div id="achievements-list" class="achievements-list"></div></section>
+  <section id="contact" class="section contact-band"><div class="container contact-grid"><div><h2>Let's build something useful.</h2><p>I'm interested in AI engineering, machine learning, generative AI and research opportunities. Reach out to discuss projects or roles.</p><div id="contact-links" class="contact-links"></div></div>
+  <div class="contact-card"><h3 id="contact-card-title">Send a message</h3><p id="contact-status" class="muted"></p><form id="contact-form" hidden>
+   <label for="contact-name">Name</label><input id="contact-name" name="name" required maxlength="100" autocomplete="name">
+   <label for="contact-email">Email</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email">
+   <label for="contact-subject">Subject</label><input id="contact-subject" name="subject" required maxlength="150">
+   <label for="contact-message">Message</label><textarea id="contact-message" name="message" required minlength="10" maxlength="3000" rows="4"></textarea>
+   <div class="honeypot" aria-hidden="true"><label for="contact-website">Leave blank</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off"></div>
+   <div id="turnstile-widget"></div><button class="button primary" type="submit">Send message</button><p id="form-result" role="status"></p><small id="contact-privacy">Messages are stored securely for the portfolio owner.</small>
+  </form><a id="email-fallback" class="button primary" href="mailto:uday_b230594ec@nitc.ac.in">Open email app</a></div></div></section>
+ </main>
+ <footer><div class="container footer"><span id="footer-name">© Uday Kumar</span><div><a id="back-top" href="#home">Back to top</a><a id="owner-link" href="admin/">Owner sign in</a></div></div></footer>
+ <script type="module" src="js/app.js"></script>
+</body></html>

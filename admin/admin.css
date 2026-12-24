@@ -1,0 +1,82 @@
+.admin-main{padding-block:48px 70px;max-width:1180px}.admin-main h1{font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.035em;line-height:1.2;margin:0}.admin-main h2{font-size:1.45rem;line-height:1.2;margin:0 0 16px}.login-panel,.setup-panel{max-width:560px;margin:40px auto;padding:30px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}.login-panel p,.setup-panel p{color:var(--muted)}.login-panel form{display:grid;gap:9px;margin-top:24px}.login-panel button{margin-top:10px;justify-self:start}.admin-main input:not([type=checkbox]),.admin-main textarea{width:100%;padding:10px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:7px;min-width:0}.admin-main input:focus,.admin-main textarea:focus{border-color:var(--accent)}.admin-main label{font-weight:650;font-size:.9rem}.admin-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:22px;align-items:start}.admin-sidebar,.editor{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}.admin-sidebar{position:sticky;top:92px}.admin-sidebar #admin-tabs{display:grid;gap:6px}.tab{background:transparent;border:1px solid transparent;text-align:left;padding:10px;color:var(--ink);border-radius:7px;font-weight:650}.tab.active{background:var(--bg);border-color:var(--border);color:var(--accent)}.admin-tools{display:grid;gap:8px;border-top:1px solid var(--border);padding-top:15px;margin-top:18px}.admin-tools .button{font-size:.82rem;min-height:40px}.import-label{position:relative;cursor:pointer}.import-label input{position:absolute!important;width:1px!important;height:1px!important;opacity:0}.import-label:focus-within{outline:3px solid #168ac0;outline-offset:4px}.editor{padding:24px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.editor-head h2{margin:0}.editor form,.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px;min-width:0}.field.wide{grid-column:1/-1}.field textarea{resize:vertical;min-height:90px}.field small{color:var(--muted);font-size:.78rem}.edit-record{padding-block:18px;border-top:1px solid var(--border)}.edit-record:first-of-type{border-top:0}.record-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.record-heading h3{font-size:1rem;margin:0}.danger-button{padding:6px 10px;color:var(--ink);border:1px solid #c55656;background:transparent;border-radius:7px;font-size:.8rem;font-weight:650}.asset-block{border-top:1px solid var(--border);padding-top:18px;margin-top:18px}.asset-block .button{margin-top:12px}.message{padding:18px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}.message h3{margin:0}.message p{white-space:pre-wrap}.message-actions{display:flex;gap:8px;flex-wrap:wrap}.message-meta{font-size:.85rem;color:var(--muted)}.admin-main .notice{white-space:pre-line}
+@media(max-width:720px){.admin-main{padding-block:25px 50px}.admin-layout{grid-template-columns:1fr;gap:14px}.admin-sidebar{position:static;padding:12px}.admin-sidebar #admin-tabs{display:flex;flex-wrap:wrap}.admin-tools{display:flex;flex-wrap:wrap}.editor{padding:16px}.admin-heading{align-items:flex-start;flex-direction:column}.editor form,.fields{grid-template-columns:1fr}.login-panel,.setup-panel{padding:22px;margin:10px auto}}
+/* V3 Portfolio Studio */
+.studio .admin-main{max-width:1400px;width:min(1400px,calc(100% - 48px));padding-top:36px}
+.studio .admin-layout{grid-template-columns:226px minmax(0,1fr);gap:24px}
+.studio .admin-sidebar{padding:14px;max-height:calc(100vh - 108px);overflow:auto}
+.studio .tab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px}
+.studio .tab.active{border-color:transparent;background:var(--ink);color:var(--surface)}
+.studio .editor{min-height:560px;padding:28px}
+.studio .admin-heading{position:sticky;top:73px;z-index:12;background:var(--bg);padding-block:14px;margin-bottom:18px}
+.studio .admin-heading h1{font-family:Jost,system-ui,sans-serif}
+.studio .admin-actions{gap:6px}
+.studio .admin-actions .button{font-size:.81rem;padding:10px 12px;min-height:40px}
+.studio .fields{gap:16px}
+.studio .field{align-content:start}
+.studio .field label,.field span{line-height:1.45}
+.studio .field input[type=checkbox]{width:20px;height:20px;accent-color:#218e81}
+.studio .field input[type=checkbox]+span{font-size:.86rem}
+.studio select{width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;color:var(--ink);background:var(--surface)}
+.studio .editor .edit-record{border:1px solid var(--border);border-radius:11px;margin-block:11px;padding:0}
+.studio .edit-record summary{padding:14px 16px;cursor:pointer;font-weight:700;list-style-position:inside}
+.studio .edit-record summary .record-state{font-weight:500;font-size:.78rem;margin-left:10px;color:var(--muted)}
+.studio .record-body{padding:0 16px 16px}
+.studio .record-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-block:12px;border-top:1px solid var(--border);margin-top:12px}
+.studio .record-actions .button{font-size:.81rem;min-height:36px;padding:8px 11px}
+.studio .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:19px 0}
+.studio .stat{background:var(--bg);border-radius:10px;padding:17px;min-width:0}
+.studio .stat b{display:block;font-size:1.7rem;line-height:1.15}
+.studio .stat span{color:var(--muted);font-size:.84rem}
+.studio .quick-actions{display:flex;flex-wrap:wrap;gap:9px;margin-block:16px}
+.studio .asset-control{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.studio .asset-control input[type=file]{max-width:100%;font-size:.85rem}
+.studio .asset-control .button{font-size:.8rem;min-height:36px;padding:7px 10px}
+.studio .asset-thumb{height:96px;width:140px;object-fit:contain;border:1px solid var(--border);border-radius:8px;margin-top:6px}
+.studio .media-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio .media-card{border:1px solid var(--border);padding:14px;border-radius:10px;overflow-wrap:anywhere}
+.studio .media-card img{height:120px;width:100%;object-fit:contain;background:var(--bg);border-radius:7px}
+.studio .media-card .button{min-height:36px;padding:8px 11px;font-size:.82rem}
+.studio .section-editor-note{margin-bottom:18px}
+.studio .group-separator{grid-column:1/-1;font-size:1.04rem;margin:10px 0 0;padding-top:14px;border-top:1px solid var(--border)}
+#preview-dialog{width:min(1450px,96vw);height:90vh;max-width:none;max-height:none;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden}
+#preview-dialog[open]{display:flex;flex-direction:column}#preview-dialog::backdrop{background:#0c1528b8}
+.preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.preview-tools{display:flex;flex-wrap:wrap;gap:6px}.preview-tools .button{min-height:36px;font-size:.82rem;padding:7px 12px}
+.preview-shell{flex:1;background:var(--bg);display:flex;justify-content:center;overflow:auto}
+#preview-frame{border:none;width:100%;height:100%;background:#fff}
+#preview-frame.mobile{width:390px;max-width:100%;min-height:0}
+@media(max-width:1000px){.studio .admin-layout{grid-template-columns:185px minmax(0,1fr)}.studio .admin-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.studio .admin-main{width:calc(100% - 28px)}.studio .admin-layout{grid-template-columns:1fr}.studio .admin-sidebar{max-height:none}.studio .admin-heading{position:static}.studio .editor{padding:15px;min-height:0}.studio .admin-stats{grid-template-columns:repeat(2,1fr)}.studio .media-grid{grid-template-columns:1fr}.studio .tab{padding:8px}.studio .admin-tools{margin-top:8px}.preview-toolbar{flex-direction:column;align-items:flex-start}}
+.mobile-tab-label,#mobile-tabs{display:none}
+.studio .site-header .nav-actions{flex-shrink:0;gap:12px}
+@media(max-width:720px){.studio .site-header .nav{gap:8px}.studio .brand{min-width:0;flex-shrink:1}.studio .brand span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.studio .site-header .nav-actions{gap:8px}.studio .nav-actions .text-link{font-size:.82rem}.studio .admin-sidebar #admin-tabs{display:none}.mobile-tab-label,#mobile-tabs{display:block}.mobile-tab-label{margin-bottom:8px}.studio .admin-sidebar #mobile-tabs{min-height:48px}.studio .admin-sidebar .admin-tools{padding-top:12px}}
+
+/* Owner authentication */
+.login-kicker{font-size:.72rem;letter-spacing:.12em;color:var(--accent);font-weight:750;margin-bottom:12px}
+.password-row{display:flex;gap:8px;align-items:center}
+.login-panel .password-row button{margin:0;min-height:42px;white-space:nowrap}
+.login-panel form>button[type=submit]{width:100%;justify-self:stretch}
+.login-panel .session-note{font-size:.82rem;line-height:1.5;margin:0;padding-top:12px;border-top:1px solid var(--border)}
+#login-status:not(:empty){padding:10px;border:1px solid var(--border);border-radius:8px;font-size:.9rem}
+
+/* Private account security settings */
+.studio .account-security{max-width:650px}
+.studio .account-security>p{overflow-wrap:anywhere}
+.studio .password-card{margin-top:20px;padding:20px;border:1px solid var(--border);border-radius:12px}
+.studio .password-card h3{margin:0 0 8px}
+.studio .password-form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}
+.studio .password-form .password-hint{font-size:.82rem;margin:0}
+.studio .password-visibility{display:flex;align-items:center;gap:8px}
+.studio .password-visibility input{width:18px;height:18px;accent-color:var(--accent)}
+.studio .password-form button[type=submit]{justify-self:start;margin-top:4px}
+.studio .account-result{font-size:.9rem;margin:0;overflow-wrap:anywhere}
+.studio .account-result.error{color:var(--ink);border-left:3px solid #c55656;padding:8px 12px;background:var(--bg);border-radius:6px}
+@media(max-width:480px){.studio .password-card{padding:14px}.studio .password-form button[type=submit]{width:100%}}
+
+/* First-time setup instructions live only within the admin screen. */
+.setup-guide{max-width:680px;margin:16px auto 42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:14px 18px}
+.setup-guide summary{cursor:pointer;font-weight:700}
+.setup-guide-body{margin-top:16px;line-height:1.6}
+.setup-guide-body h2{font-size:1.25rem}
+.setup-guide-body li{margin-bottom:12px}
+.setup-guide-body pre{overflow:auto;max-width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.setup-guide-body code{font-size:.9em;overflow-wrap:anywhere}

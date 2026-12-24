@@ -1,0 +1,10 @@
+{
+  "name": "uday-portfolio",
+  "private": true,
+  "version": "3.3.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}
